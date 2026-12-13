@@ -1,0 +1,1 @@
+"""Synthetic German archive benchmark."""

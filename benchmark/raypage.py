@@ -1,0 +1,205 @@
+"""Raypage HTTP adapter. Runs inside the isolated client container."""
+
+import json
+import secrets
+from http.cookiejar import CookieJar
+from pathlib import Path
+from time import monotonic
+from urllib.error import HTTPError
+from urllib.request import HTTPCookieProcessor, ProxyHandler, Request, build_opener
+
+ORIGIN = "http://raypage:8000"
+ROOT = Path("/input")
+
+
+def session():
+    client = build_opener(ProxyHandler({}), HTTPCookieProcessor(CookieJar()))
+    client.addheaders = [("Origin", ORIGIN)]
+    return client
+
+
+def request(client, method, path, *, payload=None, upload=None):
+    req = Request(f"{ORIGIN}/api/{path}", method=method)
+    if upload:
+        boundary = secrets.token_hex(24)
+        req.add_header("Content-Type", f"multipart/form-data; boundary={boundary}")
+        header = (
+            f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{upload}.pdf"\r\n'
+            "Content-Type: application/pdf\r\n\r\n"
+        )
+        req.data = (
+            header.encode()
+            + (ROOT / "archive" / f"{upload}.pdf").read_bytes()
+            + f"\r\n--{boundary}--\r\n".encode()
+        )
+    elif payload is not None:
+        req.add_header("Content-Type", "application/json")
+        req.data = json.dumps(payload).encode()
+    try:
+        with client.open(req, timeout=300) as response:
+            return json.load(response)
+    except HTTPError as exc:
+        raise RuntimeError(f"{path.split('/')[0]} returned HTTP {exc.code}") from None
+
+
+def setup(owner, member):
+    if not request(owner, "GET", "auth/status")["setup_required"]:
+        raise RuntimeError("Expected an uninitialized instance")
+    request(
+        owner,
+        "POST",
+        "auth/setup",
+        payload={"email": "owner@example.invalid", "password": secrets.token_urlsafe()},
+    )
+    (workspace,) = request(owner, "GET", "workspaces")
+    wid = workspace["id"]
+    for client in (owner, member):
+        client.addheaders.append(("X-Workspace-ID", wid))
+    if request(owner, "GET", "documents"):
+        raise RuntimeError("Archive is not empty")
+    invite = request(
+        owner,
+        "POST",
+        f"workspaces/{wid}/invites",
+        payload={"email": "member@example.invalid", "role": "member", "send_email": False},
+    )
+    accepted = request(
+        member,
+        "POST",
+        "invites/accept",
+        payload={"token": invite["token"], "password": secrets.token_urlsafe()},
+    )
+    if accepted["workspace_id"] != wid:
+        raise RuntimeError("Unexpected workspace")
+
+
+def ingest(owner, documents):
+    identities = {}
+    pages = {}
+    imports = []
+    for item in documents:
+        name = item["id"]
+        start = monotonic()
+        result = request(owner, "POST", "documents", upload=name)
+        doc = result["document"]
+        version = result["version"]
+        if (
+            version["index_status"] not in ("ready", "indexed")
+            or doc["capture_pending"]
+            or version["page_count"] != item["pages"]
+        ):
+            raise RuntimeError(f"Import incomplete for {name} ({version['index_status']})")
+        imports.append(
+            {
+                "id": name,
+                "seconds": monotonic() - start,
+                "warning": result.get("warning"),
+                "index_status": version["index_status"],
+            }
+        )
+        vid = version["id"]
+        identities[doc["id"], vid] = name
+        for n in range(1, item["pages"] + 1):
+            page = request(owner, "GET", f"versions/{vid}/pages/{n}")
+            pages[f"{name}:{n}"] = [block["text"] for block in page["blocks"]]
+    docs = request(owner, "GET", "documents")
+    ready = {
+        (doc["id"], doc["latest_version"]["id"])
+        for doc in docs
+        if not doc["capture_pending"]
+        and doc["latest_version"]["index_status"] in ("ready", "indexed")
+    }
+    if ready != set(identities) or len(ready) != len(documents):
+        raise RuntimeError("Archive changed during import")
+    return identities, pages, imports
+
+
+def ask(client, turn, history, identities):
+    question = turn["question"]
+    raw = request(
+        client,
+        "POST",
+        "chat",
+        payload={
+            "question": question,
+            "save_chat": False,
+            "include_history": False,
+            "history": history,
+        },
+    )
+    citations = []
+    sources = []
+    for ref in raw["citations"]:
+        key = (ref["document_id"], ref["version_id"])
+        citations.append(
+            {
+                "document": identities.get(key),
+                "page": ref["page"],
+                "quote": ref["quote"],
+                "id": ref["id"],
+            }
+        )
+        sources.append(ref["document_id"])
+    answer = raw["answer"]
+    history = [
+        {"role": "user", "content": question},
+        {
+            "role": "assistant",
+            "content": answer,
+            "source_document_ids": list(dict.fromkeys(sources)),
+        },
+    ]
+    return {
+        "answer": answer,
+        "citations": citations,
+        "warnings": raw["warnings"],
+        "usage": raw.get("chat_usage"),
+    }, history
+
+
+def run():
+    manifest = json.loads((ROOT / "manifest.json").read_text())
+    owner, member = session(), session()
+    health = request(owner, "GET", "health")
+    profile = json.loads(Path("/input/profile.json").read_text())
+    if (
+        not health["worker_ready"]
+        or not health["configured"]
+        or any(health.get(k) != v for k, v in profile.items())
+    ):
+        raise RuntimeError("Unexpected Raypage configuration")
+    setup(owner, member)
+    identities, pages, imports = ingest(owner, manifest["documents"])
+    accounts = {"owner": owner, "member": member}
+    history = []
+    observations = []
+    for turn in manifest["turns"]:
+        start = monotonic()
+        if turn["follow_up"] and not history:
+            row = {"error": "previous_turn_failed"}
+        else:
+            try:
+                row, history = ask(
+                    accounts[turn["account"]],
+                    turn,
+                    history if turn["follow_up"] else [],
+                    identities,
+                )
+            except (RuntimeError, OSError) as exc:
+                row = {"error": str(exc) if isinstance(exc, RuntimeError) else type(exc).__name__}
+                history = []
+        observations.append(dict(id=turn["id"], seconds=monotonic() - start, **row))
+    print(
+        json.dumps(
+            {
+                "profile": profile,
+                "imports": imports,
+                "pages": pages,
+                "observations": observations,
+            }
+        )
+    )
+
+
+if __name__ == "__main__":
+    run()

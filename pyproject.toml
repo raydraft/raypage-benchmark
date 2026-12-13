@@ -1,0 +1,21 @@
+[project]
+name = "raypage-benchmark"
+version = "0.1.0"
+description = "Local evaluation of document AI systems on synthetic German archives"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = [
+  "pillow>=11",
+  "pypdfium2>=4.30",
+  "reportlab>=4.3",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.12"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
