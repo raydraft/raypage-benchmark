@@ -10,6 +10,7 @@ class Document:
     subject: str
     pages: tuple[str, ...]
     scan: bool = False
+    key: str = ""
 
 
 CLUBS = ("TSV Linden e. V.", "Schwimmverein Hannover e. V.")
@@ -29,7 +30,7 @@ def documents() -> dict[str, Document]:
     def add(key, sender, date, title, *pages, scan=False):
         if key in docs or not pages:
             raise ValueError(key)
-        docs[key] = Document(sender, date, title, pages, scan)
+        docs[key] = Document(sender, date, title, pages, scan, key)
 
     tsv, swim = CLUBS
     for i, (name, club, date, number) in enumerate(ADMISSIONS, 1):

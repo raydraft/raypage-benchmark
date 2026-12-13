@@ -1,4 +1,5 @@
 import json
+import re
 from collections import Counter
 from hashlib import sha256
 
@@ -6,7 +7,8 @@ import pypdfium2 as pdfium
 import pytest
 
 from benchmark.archive import documents
-from benchmark.corpus import FOLLOW_UPS, cases, generate, pdf
+from benchmark.corpus import FOLLOW_UPS, SEED, cases, generate
+from benchmark.render import render
 from benchmark.stack import configuration, run
 
 
@@ -60,7 +62,29 @@ def test_pdf_layers_and_hashes(bundle):
 
 def test_seeded_rendering():
     doc = documents()["paid"]
-    assert pdf(doc, "a") == pdf(doc, "a") != pdf(doc, "b")
+    assert render(doc, "a")[0] == render(doc, "a")[0] != render(doc, "b")[0]
+
+
+def test_layouts_preserve_reference_fields(bundle):
+    refs = json.loads((bundle / "references.json").read_bytes())["documents"]
+    assert {d["profile"] for d in refs.values()} == {
+        "digital",
+        "color",
+        "flatbed",
+        "copy",
+        "feeder",
+    }
+    fields = re.compile(
+        r"[\d.]+,\d\d (?:EUR|Cent)|[\d.]+ kWh|\d\d\.\d\d\.\d{4}|"
+        r"(?:L|S|W|K|F|E|BG|Z)-\d+|(?:Leon|Emma|Julia|Thomas) Bergmann"
+    )
+    for key, source in documents().items():
+        opaque_id = sha256(f"{SEED}/{key}".encode()).hexdigest()[:16]
+        rendered = refs[opaque_id]
+        for body, transcript in zip(source.pages, rendered["pages"], strict=True):
+            assert source.subject in transcript and source.date in transcript
+            for value in fields.findall(body):
+                assert value in transcript, (key, value)
 
 
 def test_isolation(tmp_path):

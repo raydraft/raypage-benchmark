@@ -2,13 +2,12 @@
 
 import csv
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from hashlib import sha256
-from io import BytesIO
 from pathlib import Path
-from random import Random
 
-from .archive import Document, documents
+from .archive import documents
+from .render import render
 
 SEED = 20261213
 FOLLOW_UPS = {"C06", "C13", "T02", "W12", "E02", "E04", "E06", "E14"}
@@ -37,58 +36,6 @@ def cases():
         ]
 
 
-def pdf(doc: Document, seed: str) -> bytes:
-    import pypdfium2 as pdfium
-    from PIL import ImageFilter
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.utils import ImageReader, simpleSplit
-    from reportlab.pdfgen.canvas import Canvas
-
-    width, height = A4
-    data = BytesIO()
-    canvas = Canvas(data, pagesize=A4, invariant=True)
-    colors = ("#17496B", "#21594C", "#874331", "#463B68")
-    color = Random(doc.issuer).choice(colors)
-    for page, body in enumerate(doc.pages, 1):
-        canvas.setFillColor(color)
-        canvas.rect(56, height - 65, width - 112, 4, fill=True, stroke=False)
-        canvas.setFont("Helvetica-Bold", 16)
-        canvas.drawString(56, height - 98, doc.issuer)
-        canvas.setFont("Helvetica", 11)
-        canvas.drawRightString(width - 56, height - 140, "Hannover, " + doc.date)
-        canvas.setFillColor("#1B2531")
-        canvas.setFont("Helvetica-Bold", 17)
-        canvas.drawString(56, height - 205, doc.subject)
-        canvas.setFont("Helvetica", 13)
-        y = height - 250
-        for line in body.splitlines():
-            for part in simpleSplit(line, "Helvetica", 13, width - 112):
-                if y < 100:
-                    raise ValueError(f"Page overflow: {doc.subject}")
-                canvas.drawString(56, y, part)
-                y -= 20
-            y -= 10
-        canvas.setFont("Helvetica", 10)
-        canvas.drawRightString(width - 56, 55, f"Seite {page} von {len(doc.pages)}")
-        canvas.showPage()
-    canvas.save()
-    if not doc.scan:
-        return data.getvalue()
-
-    rng = Random(seed)
-    scan = BytesIO()
-    out = Canvas(scan, pagesize=A4, invariant=True)
-    with pdfium.PdfDocument(data.getvalue()) as source:
-        for page in source:
-            bitmap = page.render(scale=2.25)
-            image = bitmap.to_pil().convert("L").rotate(rng.uniform(-0.65, 0.65), fillcolor=255)
-            image = image.filter(ImageFilter.GaussianBlur(radius=0.45))
-            out.drawImage(ImageReader(image), 0, 0, width, height)
-            out.showPage()
-    out.save()
-    return scan.getvalue()
-
-
 def serialize(data):
     return json.dumps(data, ensure_ascii=False, sort_keys=True, allow_nan=False) + "\n"
 
@@ -102,11 +49,20 @@ def generate(root: Path, seed: int = SEED):
     references = {}
     entries = []
     mapping = {}
+    sources = {}
     for key, doc in docs.items():
         identity = f"{seed}/{key}"
         name = sha256(identity.encode()).hexdigest()[:16]
         mapping[key] = name
-        content = pdf(doc, identity)
+        content, transcript, profile = render(doc, identity)
+        sources[name] = {
+            "issuer": doc.issuer,
+            "date": doc.date,
+            "subject": doc.subject,
+            "scan": doc.scan,
+            "pages": transcript,
+            "profile": profile,
+        }
         (archive / f"{name}.pdf").write_bytes(content)
         entries.append({"id": name, "sha256": sha256(content).hexdigest(), "pages": len(doc.pages)})
     entries.sort(key=lambda d: d["id"])
@@ -123,11 +79,11 @@ def generate(root: Path, seed: int = SEED):
             key, _, page = item.partition(":")
             refs.append([mapping[key], int(page or 1)])
         references[case.id] = {"expected": case.expected, "kind": case.kind, "evidence": refs}
-    reference = {"cases": references, "documents": {mapping[k]: asdict(d) for k, d in docs.items()}}
+    reference = {"cases": references, "documents": sources}
     labels = serialize(reference)
     (root / "references.json").write_text(labels, encoding="utf-8", newline="\n")
     manifest = {
-        "version": 1,
+        "version": 2,
         "seed": seed,
         "documents": entries,
         "turns": schedule,

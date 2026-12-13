@@ -87,17 +87,7 @@ def check_turn(row, ref, pages, sources=None):
             cited.add((doc, page))
             if sources:
                 src = sources[doc]
-                original = normalize(
-                    " ".join(
-                        [
-                            src["issuer"],
-                            "Hannover, " + src["date"],
-                            src["subject"],
-                            src["pages"][page - 1],
-                            f"Seite {page} von {len(src['pages'])}",
-                        ]
-                    )
-                )
+                original = normalize(src["pages"][page - 1])
                 if not all(part in original for part in parts):
                     transcription_differences += 1
     refusal = normalize(answer) == normalize(REFUSAL) and not row.get("citations")
