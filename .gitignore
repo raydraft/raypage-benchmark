@@ -7,4 +7,5 @@ __pycache__/
 .env*
 .token*
 *.key
+*.log
 runs/
