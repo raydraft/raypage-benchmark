@@ -24,6 +24,14 @@ ADMISSIONS = (
 )
 
 
+ASSESSMENT_SECTIONS = (
+    "Besteuerungsgrundlagen",
+    "Berechnung der Steuer",
+    "Erläuterungen zur Festsetzung",
+    "Rechtsbehelfsbelehrung",
+)
+
+
 def documents() -> dict[str, Document]:
     docs = {}
 
@@ -112,7 +120,7 @@ def documents() -> dict[str, Document]:
             ]
         ],
     )
-    adviser, office = "Steuerbüro Leinebogen", "Steuerstelle Musterbezirk"
+    adviser, office = "Steuerbüro Leinebogen", "Finanzamt Hannover-Musterbezirk"
     for year, estimate, assessment in [
         (2023, "3.050,00", "3.120,00"),
         (2024, "3.842,17", "3.627,45"),
@@ -131,6 +139,7 @@ def documents() -> dict[str, Document]:
             f"12.05.{year + 1}",
             f"Erstbescheid zur Einkommensteuer {year}",
             f"Veranlagung Thomas und Julia Bergmann\nSteuerjahr: {year}\nFestgesetzte Erstattung: {assessment} EUR\nBitte prüfen Sie die gespeicherte Bankverbindung.",
+            *ASSESSMENT_SECTIONS,
             scan=year == 2024,
         )
     add(
@@ -139,6 +148,7 @@ def documents() -> dict[str, Document]:
         "20.08.2025",
         "Geänderter Bescheid für 2024",
         "Thomas und Julia Bergmann\nDieser Bescheid ersetzt den Erstbescheid für das Steuerjahr 2024. Die Erstattung beträgt nun insgesamt 3.700,00 EUR. Bereits ausgezahlte Beträge werden angerechnet.",
+        *ASSESSMENT_SECTIONS,
     )
     add(
         "forecast2025",

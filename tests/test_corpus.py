@@ -104,3 +104,32 @@ def test_no_approval_no_provider(bundle, monkeypatch):
     monkeypatch.setattr("benchmark.stack.execute", lambda *_: pytest.fail("Unexpected execution"))
     with pytest.raises(SystemExit, match="Cancelled"):
         run(bundle, estimate_eur="1.00")
+
+
+def test_forecast_and_assessments_are_independent(bundle):
+    refs = json.loads((bundle / "references.json").read_bytes())
+
+    def source(key):
+        return refs["documents"][sha256(f"{SEED}/{key}".encode()).hexdigest()[:16]]
+
+    for year, estimate, refund in [
+        (2023, "3.050,00 EUR", "3.120,00 EUR"),
+        (2024, "3.842,17 EUR", "3.627,45 EUR"),
+    ]:
+        letter = source(f"forecast{year}")
+        notice = source(f"tax{year}")
+        assert letter["issuer"].startswith("Steuerbüro")
+        assert notice["issuer"].startswith("Finanzamt")
+        assert len(letter["pages"]) == 1
+        assert estimate in letter["pages"][0] and refund not in letter["pages"][0]
+        assert refund in notice["pages"][0]
+        assert all(estimate not in page for page in notice["pages"])
+    for key in ("tax2023", "tax2024", "amended"):
+        notice = source(key)
+        assert len(notice["pages"]) == 5
+        for heading, page in zip(documents()[key].pages[1:], notice["pages"][1:], strict=True):
+            assert " ".join(heading) in page
+    assert "3.700,00 EUR" in source("amended")["pages"][0]
+    assert "3.627,45" not in "".join(source("amended")["pages"])
+    assert "3.842,17" not in "".join(source("amended")["pages"])
+    assert "tax2025" not in documents()

@@ -51,7 +51,7 @@ OFFICES = {
         "Steuerberatung",
         "STEUERBERATUNG   |   BUCHFÜHRUNG",
     ),
-    "Steuerstelle Musterbezirk": Office(
+    "Finanzamt Hannover-Musterbezirk": Office(
         "#212121", "Postfach 00 04 71", "musterbezirk", "Veranlagung", ""
     ),
     "Werkstatt Am Kiesweg": Office(
@@ -90,7 +90,7 @@ def recipient(doc):
         name = doc.pages[0].split("Aufnahme von ")[1].split(" zum")[0]
     elif doc.key in ("trial", "kids", "leon", "news") or doc.key.startswith("debit"):
         name = "Familie Bergmann"
-    elif doc.issuer.startswith("Steuer"):
+    elif doc.issuer.startswith(("Steuerbüro", "Finanzamt")):
         name = "Thomas und Julia Bergmann"
     elif doc.issuer.startswith("Strom") or doc.key in ("powercredit", "exit", "julia"):
         name = "Julia Bergmann"

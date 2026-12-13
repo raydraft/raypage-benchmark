@@ -83,7 +83,7 @@ def generate(root: Path, seed: int = SEED):
     labels = serialize(reference)
     (root / "references.json").write_text(labels, encoding="utf-8", newline="\n")
     manifest = {
-        "version": 2,
+        "version": 3,
         "seed": seed,
         "documents": entries,
         "turns": schedule,

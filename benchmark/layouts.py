@@ -3,6 +3,7 @@
 import re
 from decimal import Decimal
 
+from .assessment import assessment
 from .stationery import BOLD, GREY, HOME, INK, MONO, REG, Page
 
 
@@ -68,68 +69,6 @@ def booking(p: Page, body):
     p.barcode(62, 698)
     p.text(542, 714, "Rechenzentrum Hannover    /    Beleg " + p.ref, 7.8, MONO, right=True)
     p.footer()
-
-
-def assessment(p: Page, body):
-    d = p.doc
-    year = d.subject[-4:]
-    refund = amount(body)
-    p.registration()
-    p.text(62, 49, d.issuer, 12, "Courier-Bold")
-    p.text(542, 49, "Hannover, " + d.date, 10, MONO, right=True)
-    p.text(62, 66, "Steuernummer  00/000/00001", 10, MONO)
-    p.text(62, 81, "Veranlagung   Bezirk 04", 10, MONO)
-    p.text(542, 66, "Zimmer  2.14", 9, MONO, right=True)
-    p.text(542, 81, "Postfach 00 04 71", 9, MONO, right=True)
-    p.address()
-    p.text(375, 148, "B E S C H E I D", 15, "Courier-Bold")
-    p.text(375, 168, "für " + year + " über", 10, MONO)
-    p.text(375, 183, "Einkommensteuer und", 10, MONO)
-    p.text(375, 198, "Solidaritätszuschlag", 10, MONO)
-    p.barcode(62, 229)
-    p.text(62, 276, d.subject, 13, "Courier-Bold")
-    p.text(62, 302, "Festsetzung", 11, "Courier-Bold")
-    tax = Decimal(12000) - refund
-    p.table(
-        312,
-        [191, 112, 92, 85],
-        [
-            ("Beträge in EUR", "Einkommensteuer", "SolZ", "Gesamt"),
-            ("Festgesetzt werden", money(tax)[:-4], "0,00", money(tax)[:-4]),
-            ("Steuerabzug vom Lohn", "12.000,00", "0,00", "12.000,00"),
-            ("Verbleibender Betrag", "-" + money(refund)[:-4], "0,00", "-" + money(refund)[:-4]),
-        ],
-        right=(1, 2, 3),
-        mono=True,
-        summary=True,
-    )
-    p.text(62, 438, "Abrechnung", 11, "Courier-Bold")
-    p.text(62, 461, "Festgesetzte Erstattung insgesamt", 10, MONO)
-    p.text(542, 461, money(refund), 11, "Courier-Bold", right=True)
-    p.rule(470)
-    note = (
-        "Dieser Bescheid ersetzt den Erstbescheid für das Steuerjahr 2024. Bereits ausgezahlte Beträge werden angerechnet."
-        if d.key == "amended"
-        else "Bitte prüfen Sie die gespeicherte Bankverbindung. Änderungen sind der zuständigen Stelle schriftlich mitzuteilen."
-    )
-    p.para(491, note, size=9.4, font=MONO)
-    p.text(62, 561, "Erläuterungen zur Festsetzung", 11, "Courier-Bold")
-    p.para(
-        583,
-        "Bei der Zusammenveranlagung wurden die elektronisch übermittelten Lohnsteuerbescheinigungen beider Personen berücksichtigt. Die angesetzten Vorsorgeaufwendungen beruhen auf den Meldungen der Versicherungsträger.",
-        size=9.4,
-        font=MONO,
-    )
-    p.para(
-        649,
-        "Bei Rückfragen zur Berechnung geben Sie bitte das Veranlagungsjahr, die oben genannte Steuernummer und das Datum dieses Schreibens an. Bewahren Sie den Bescheid bei Ihren Steuerunterlagen auf.",
-        size=9.4,
-        font=MONO,
-    )
-    p.rule(746)
-    p.text(62, 763, "Öffnungszeiten: Montag und Donnerstag von 08:00 bis 12:00 Uhr", 8.6, MONO)
-    p.text(62, 779, "Maschinell erstellt    /    Druckkennung " + p.ref, 8.6, MONO)
-    p.folio()
 
 
 def electricity(p: Page, body):
@@ -581,7 +520,7 @@ def letter(p: Page, body):
             415,
             [225, 123, 132],
             [
-                ("Steuerart", "Jahr", "Prognose"),
+                ("Steuerart", "Jahr", "Voraussichtlich"),
                 ("Einkommensteuer · Erstattung", d.subject[-4:], money(amount(body))),
             ],
             right=(2,),
@@ -589,7 +528,7 @@ def letter(p: Page, body):
         )
         p.para(
             528,
-            "Die Berechnung steht unter dem Vorbehalt der Prüfung durch die Steuerstelle. Bitte lassen Sie uns den Bescheid nach Erhalt vollständig zukommen, damit wir Abweichungen für Sie prüfen können.",
+            "Der endgültige Betrag ergibt sich erst aus dem Bescheid des Finanzamts. Bitte lassen Sie uns den Bescheid nach Erhalt vollständig zukommen, damit wir Abweichungen für Sie prüfen können.",
             size=12,
             font="Times-Roman",
         )
@@ -602,7 +541,7 @@ def layout(p: Page):
     body = p.doc.pages[p.n - 1]
     domain = p.office.domain
     if domain == "musterbezirk":
-        return assessment(p, body)
+        return assessment(p, amount(p.doc.pages[0]))
     if domain == "wiesenbank":
         return booking(p, body)
     if domain == "bergmann":
