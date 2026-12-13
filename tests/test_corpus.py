@@ -103,7 +103,7 @@ def test_no_approval_no_provider(bundle, monkeypatch):
     monkeypatch.setattr("getpass.getpass", lambda _: pytest.fail("Unexpected key request"))
     monkeypatch.setattr("benchmark.stack.execute", lambda *_: pytest.fail("Unexpected execution"))
     with pytest.raises(SystemExit, match="Cancelled"):
-        run(bundle, estimate_eur="1.00")
+        run(bundle, live=True)
 
 
 def test_forecast_and_assessments_are_independent(bundle):

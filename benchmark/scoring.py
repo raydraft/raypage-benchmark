@@ -9,6 +9,7 @@ from hashlib import sha256
 from pathlib import Path
 from statistics import median
 
+from .pricing import reported_chat_cost
 from .stack import APP, BASELINE
 
 REFUSAL = (
@@ -157,6 +158,7 @@ def score(root: Path, observations: Path):
         "manual_review": [d["id"] for d in details if d["needs_review"]],
         "extraction": extraction,
         "chat_usage": dict(usage),
+        "reported_chat_cost": reported_chat_cost(rows, run.get("pricing")),
         "missing_usage": sum(r.get("usage") is None for r in rows),
         "successful_turns": len(latency),
         "median_seconds": median(latency) if latency else None,

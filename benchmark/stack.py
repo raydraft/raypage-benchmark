@@ -10,6 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from .corpus import generate, serialize
+from .pricing import estimate, reported_chat_cost
 
 APP = "ghcr.io/raydraft/raypage@sha256:339dca967242709a4a9352f372d37811e6acd0b14a860d7c8a40a9612a3eff1d"
 PYTHON = "python@sha256:9aaa474097d094040649f2162a627c0049b408f52138d980916788d80f04802f"
@@ -181,8 +182,7 @@ def check_fixture(record, turns):
             raise RuntimeError(f"Protocol check failed on {turn['id']}")
 
 
-def run(root: Path, *, estimate_eur=None):
-    live = estimate_eur is not None
+def run(root: Path, *, live: bool = False):
     from getpass import getpass
 
     with TemporaryDirectory() as tmp:
@@ -190,23 +190,33 @@ def run(root: Path, *, estimate_eur=None):
         manifest = (root / "manifest.json").read_bytes()
         digest = sha256(manifest).hexdigest()
         bundle = work / "input"
-        generate(bundle, json.loads(manifest)["seed"])
+        spec = json.loads(manifest)
+        generate(bundle, spec["seed"])
         # Send only regenerated synthetic files, never arbitrary host files.
         if (bundle / "manifest.json").read_bytes() != manifest:
             raise ValueError("Corpus differs from the canonical generator output")
         for source in [bundle / "references.json", *(bundle / "archive").glob("*.pdf")]:
             if source.read_bytes() != (root / source.relative_to(bundle)).read_bytes():
                 raise ValueError(f"Dataset file changed: {source.name}")
-        (bundle / "references.json").unlink()
+        labels = bundle / "references.json"
+        pricing = estimate(spec, json.loads(labels.read_bytes())) if live else None
+        labels.unlink()
         (bundle / "profile.json").write_text(serialize(BASELINE if live else FIXTURE))
         if live:
             print(
-                f"Paid Hetzner run for {digest}: 40 imports, document and query embeddings, 80 turns."
+                f"Paid Hetzner run for {digest}: {len(spec['documents'])} imports, "
+                f"document and query embeddings, {len(spec['turns'])} turns."
             )
             print(
                 f"Models: {BASELINE['embedding_model']}, {BASELINE['chat_model']}, reasoning low."
             )
-            print(f"Estimated total: EUR {estimate_eur}. This is not a spending cap.")
+            print(
+                f"Approx. EUR {float(pricing['estimate_eur']):.2f} before VAT, cache discounts and rounding "
+                f"(rates as of {pricing['rates_eur_per_million']['as_of']}). No spending cap."
+            )
+            print(
+                "Assumes 8,000 input and 400 output tokens per turn and 3 characters per embedding token."
+            )
             if input("Type 'approve " + digest[:12] + "' to proceed: ") != "approve " + digest[:12]:
                 raise SystemExit("Cancelled")
             token = getpass("Dedicated test API key: ").strip()
@@ -221,7 +231,7 @@ def run(root: Path, *, estimate_eur=None):
             mode="live" if live else "fixture",
             manifest_sha256=digest,
             image=APP,
-            estimate_eur=estimate_eur,
+            pricing=pricing,
             reasoning_effort="low",
             started=started.isoformat(),
         )
@@ -229,5 +239,14 @@ def run(root: Path, *, estimate_eur=None):
         with output.open("x", encoding="utf-8") as file:
             file.write(serialize(record))
         if not live:
-            check_fixture(record, json.loads(manifest)["turns"])
+            check_fixture(record, spec["turns"])
+        else:
+            chat = reported_chat_cost(record["observations"], pricing)
+            if chat:
+                print(
+                    f"Reported chat usage for {chat['turns_with_usage']}/{len(spec['turns'])} turns: "
+                    f"EUR {chat['uncached_eur_excl_vat']} before VAT, discounts and rounding. Embeddings excluded."
+                )
+            else:
+                print("Chat cost unavailable: no complete token counts.")
         return output
