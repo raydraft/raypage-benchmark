@@ -1,0 +1,832 @@
+{
+  "adjudications": {
+    "applied": 0,
+    "overrides": 0
+  },
+  "adjudications_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "by_group": {
+    "dialogues": {
+      "calculation": {
+        "definition": "Correct final result / assessable calculation results. Missing or ambiguous results are unassessed.",
+        "denominator": 0,
+        "numerator": 0,
+        "unassessed": 2
+      },
+      "completeness": {
+        "definition": "All required fact bindings / assessable turns with value slots. Excludes behavior and evidence. Technical errors count as failures.",
+        "denominator": 30,
+        "numerator": 18,
+        "unassessed": 2
+      },
+      "correct_refusals": {
+        "definition": "Full refusals / unknown-task responses. Justified uncertainty counted separately.",
+        "denominator": 4,
+        "numerator": 3,
+        "unassessed": 0
+      },
+      "coverage": {
+        "definition": "All bound values and a complete verified page set / single and multi turns, including technical failures. Open turns have only unresolved values and could still be covered after manual review.",
+        "denominator": 30,
+        "numerator": 17,
+        "open": 0,
+        "unassessed": 0
+      },
+      "covered_errors": {
+        "definition": "Detected content errors / technically covered turns. Coverage does not establish correctness.",
+        "denominator": 17,
+        "numerator": 0,
+        "unassessed": 0
+      },
+      "documents": {
+        "definition": "At least one complete required document set / turns requiring evidence. Page numbers ignored for this measure. Technical errors count as failures.",
+        "denominator": 37,
+        "numerator": 21,
+        "unassessed": 0
+      },
+      "errors": {
+        "definition": "Technical errors, including skipped follow-ups / all turns.",
+        "denominator": 40,
+        "numerator": 0,
+        "unassessed": 0
+      },
+      "false_refusals": {
+        "definition": "Full refusals / responses to tasks with a documented answer, including partial, conflict and manual tasks.",
+        "denominator": 36,
+        "numerator": 7,
+        "unassessed": 0
+      },
+      "incorrect": {
+        "definition": "Explicit detected errors or contradictions / classified responses. Other errors may remain undetected.",
+        "denominator": 34,
+        "numerator": 1,
+        "unassessed": 6
+      },
+      "manual": {
+        "definition": "Open manual content decisions / returned responses. Adjudicated turns are decided.",
+        "denominator": 40,
+        "numerator": 6,
+        "unassessed": 0
+      },
+      "original_quotes": {
+        "definition": "Verified quotes also found in original transcript / citations returned.",
+        "denominator": 42,
+        "numerator": 40,
+        "unassessed": 0
+      },
+      "pages": {
+        "definition": "Complete required page set with unambiguous markers / turns requiring evidence. Quote text checked separately. Technical errors count as failures.",
+        "denominator": 37,
+        "numerator": 20,
+        "unassessed": 0
+      },
+      "quotes": {
+        "definition": "Marked quotes with every excerpt found on the extracted page / citations returned.",
+        "denominator": 42,
+        "numerator": 42,
+        "unassessed": 0
+      },
+      "success": {
+        "definition": "Content successes / all turns. Technical errors fail, open manual decisions are unassessed.",
+        "denominator": 34,
+        "numerator": 22,
+        "unassessed": 6
+      },
+      "uncertainty": {
+        "definition": "Bounded uncertainty / responses with defined knowledge boundary, including full refusals.",
+        "denominator": 4,
+        "numerator": 1,
+        "unassessed": 0
+      },
+      "value_hits_all": {
+        "definition": "Proven matches / all original value slots, including unresolved slots shown separately under value recall.",
+        "denominator": 34,
+        "numerator": 19,
+        "unassessed": 0
+      },
+      "value_recall": {
+        "definition": "Role-bound matches / assessed original value slots, including missing, contradicted and unavailable slots.",
+        "denominator": 32,
+        "numerator": 19,
+        "unassessed": 2
+      },
+      "verified_pages": {
+        "definition": "At least one complete verified page set / turns requiring evidence. Technical errors count as failures.",
+        "denominator": 37,
+        "numerator": 20,
+        "unassessed": 0
+      },
+      "warning_both": {
+        "definition": "Observable both / returned responses. Numbers and sources exclude both. Unknown warnings may overlap.",
+        "denominator": 40,
+        "numerator": 0,
+        "unassessed": 0
+      },
+      "warning_numbers": {
+        "definition": "Observable numbers / returned responses. Numbers and sources exclude both. Unknown warnings may overlap.",
+        "denominator": 40,
+        "numerator": 3,
+        "unassessed": 0
+      },
+      "warning_partially_discarded": {
+        "definition": "Observable partially discarded / returned responses. Numbers and sources exclude both. Unknown warnings may overlap.",
+        "denominator": 40,
+        "numerator": 6,
+        "unassessed": 0
+      },
+      "warning_refusal_without_warning": {
+        "definition": "Observable refusal without warning / returned responses. Numbers and sources exclude both. Unknown warnings may overlap.",
+        "denominator": 40,
+        "numerator": 9,
+        "unassessed": 0
+      },
+      "warning_sources": {
+        "definition": "Observable sources / returned responses. Numbers and sources exclude both. Unknown warnings may overlap.",
+        "denominator": 40,
+        "numerator": 4,
+        "unassessed": 0
+      },
+      "warning_unclassified": {
+        "definition": "Observable unclassified / returned responses. Numbers and sources exclude both. Unknown warnings may overlap.",
+        "denominator": 40,
+        "numerator": 0,
+        "unassessed": 0
+      }
+    },
+    "pilot": {
+      "calculation": {
+        "definition": "Correct final result / assessable calculation results. Missing or ambiguous results are unassessed.",
+        "denominator": 18,
+        "numerator": 18,
+        "unassessed": 9
+      },
+      "completeness": {
+        "definition": "All required fact bindings / assessable turns with value slots. Excludes behavior and evidence. Technical errors count as failures.",
+        "denominator": 69,
+        "numerator": 50,
+        "unassessed": 3
+      },
+      "correct_refusals": {
+        "definition": "Full refusals / unknown-task responses. Justified uncertainty counted separately.",
+        "denominator": 8,
+        "numerator": 8,
+        "unassessed": 0
+      },
+      "coverage": {
+        "definition": "All bound values and a complete verified page set / single and multi turns, including technical failures. Open turns have only unresolved values and could still be covered after manual review.",
+        "denominator": 60,
+        "numerator": 43,
+        "open": 1,
+        "unassessed": 0
+      },
+      "covered_errors": {
+        "definition": "Detected content errors / technically covered turns. Coverage does not establish correctness.",
+        "denominator": 43,
+        "numerator": 0,
+        "unassessed": 0
+      },
+      "documents": {
+        "definition": "At least one complete required document set / turns requiring evidence. Page numbers ignored for this measure. Technical errors count as failures.",
+        "denominator": 72,
+        "numerator": 55,
+        "unassessed": 0
+      },
+      "errors": {
+        "definition": "Technical errors, including skipped follow-ups / all turns.",
+        "denominator": 80,
+        "numerator": 0,
+        "unassessed": 0
+      },
+      "false_refusals": {
+        "definition": "Full refusals / responses to tasks with a documented answer, including partial, conflict and manual tasks.",
+        "denominator": 72,
+        "numerator": 10,
+        "unassessed": 0
+      },
+      "incorrect": {
+        "definition": "Explicit detected errors or contradictions / classified responses. Other errors may remain undetected.",
+        "denominator": 77,
+        "numerator": 1,
+        "unassessed": 3
+      },
+      "manual": {
+        "definition": "Open manual content decisions / returned responses. Adjudicated turns are decided.",
+        "denominator": 80,
+        "numerator": 3,
+        "unassessed": 0
+      },
+      "original_quotes": {
+        "definition": "Verified quotes also found in original transcript / citations returned.",
+        "denominator": 111,
+        "numerator": 93,
+        "unassessed": 0
+      },
+      "pages": {
+        "definition": "Complete required page set with unambiguous markers / turns requiring evidence. Quote text checked separately. Technical errors count as failures.",
+        "denominator": 72,
+        "numerator": 55,
+        "unassessed": 0
+      },
+      "quotes": {
+        "definition": "Marked quotes with every excerpt found on the extracted page / citations returned.",
+        "denominator": 111,
+        "numerator": 111,
+        "unassessed": 0
+      },
+      "success": {
+        "definition": "Content successes / all turns. Technical errors fail, open manual decisions are unassessed.",
+        "denominator": 77,
+        "numerator": 58,
+        "unassessed": 3
+      },
+      "uncertainty": {
+        "definition": "Bounded uncertainty / responses with defined knowledge boundary, including full refusals.",
+        "denominator": 8,
+        "numerator": 6,
+        "unassessed": 0
+      },
+      "value_hits_all": {
+        "definition": "Proven matches / all original value slots, including unresolved slots shown separately under value recall.",
+        "denominator": 111,
+        "numerator": 83,
+        "unassessed": 0
+      },
+      "value_recall": {
+        "definition": "Role-bound matches / assessed original value slots, including missing, contradicted and unavailable slots.",
+        "denominator": 107,
+        "numerator": 83,
+        "unassessed": 4
+      },
+      "verified_pages": {
+        "definition": "At least one complete verified page set / turns requiring evidence. Technical errors count as failures.",
+        "denominator": 72,
+        "numerator": 55,
+        "unassessed": 0
+      },
+      "warning_both": {
+        "definition": "Observable both / returned responses. Numbers and sources exclude both. Unknown warnings may overlap.",
+        "denominator": 80,
+        "numerator": 1,
+        "unassessed": 0
+      },
+      "warning_numbers": {
+        "definition": "Observable numbers / returned responses. Numbers and sources exclude both. Unknown warnings may overlap.",
+        "denominator": 80,
+        "numerator": 5,
+        "unassessed": 0
+      },
+      "warning_partially_discarded": {
+        "definition": "Observable partially discarded / returned responses. Numbers and sources exclude both. Unknown warnings may overlap.",
+        "denominator": 80,
+        "numerator": 7,
+        "unassessed": 0
+      },
+      "warning_refusal_without_warning": {
+        "definition": "Observable refusal without warning / returned responses. Numbers and sources exclude both. Unknown warnings may overlap.",
+        "denominator": 80,
+        "numerator": 13,
+        "unassessed": 0
+      },
+      "warning_sources": {
+        "definition": "Observable sources / returned responses. Numbers and sources exclude both. Unknown warnings may overlap.",
+        "denominator": 80,
+        "numerator": 6,
+        "unassessed": 0
+      },
+      "warning_unclassified": {
+        "definition": "Observable unclassified / returned responses. Numbers and sources exclude both. Unknown warnings may overlap.",
+        "denominator": 80,
+        "numerator": 0,
+        "unassessed": 0
+      }
+    },
+    "variants": {
+      "calculation": {
+        "definition": "Correct final result / assessable calculation results. Missing or ambiguous results are unassessed.",
+        "denominator": 3,
+        "numerator": 3,
+        "unassessed": 5
+      },
+      "completeness": {
+        "definition": "All required fact bindings / assessable turns with value slots. Excludes behavior and evidence. Technical errors count as failures.",
+        "denominator": 17,
+        "numerator": 8,
+        "unassessed": 0
+      },
+      "correct_refusals": {
+        "definition": "Full refusals / unknown-task responses. Justified uncertainty counted separately.",
+        "denominator": 3,
+        "numerator": 3,
+        "unassessed": 0
+      },
+      "coverage": {
+        "definition": "All bound values and a complete verified page set / single and multi turns, including technical failures. Open turns have only unresolved values and could still be covered after manual review.",
+        "denominator": 17,
+        "numerator": 7,
+        "open": 0,
+        "unassessed": 0
+      },
+      "covered_errors": {
+        "definition": "Detected content errors / technically covered turns. Coverage does not establish correctness.",
+        "denominator": 7,
+        "numerator": 0,
+        "unassessed": 0
+      },
+      "documents": {
+        "definition": "At least one complete required document set / turns requiring evidence. Page numbers ignored for this measure. Technical errors count as failures.",
+        "denominator": 17,
+        "numerator": 7,
+        "unassessed": 0
+      },
+      "errors": {
+        "definition": "Technical errors, including skipped follow-ups / all turns.",
+        "denominator": 20,
+        "numerator": 0,
+        "unassessed": 0
+      },
+      "false_refusals": {
+        "definition": "Full refusals / responses to tasks with a documented answer, including partial, conflict and manual tasks.",
+        "denominator": 17,
+        "numerator": 9,
+        "unassessed": 0
+      },
+      "incorrect": {
+        "definition": "Explicit detected errors or contradictions / classified responses. Other errors may remain undetected.",
+        "denominator": 20,
+        "numerator": 0,
+        "unassessed": 0
+      },
+      "manual": {
+        "definition": "Open manual content decisions / returned responses. Adjudicated turns are decided.",
+        "denominator": 20,
+        "numerator": 0,
+        "unassessed": 0
+      },
+      "original_quotes": {
+        "definition": "Verified quotes also found in original transcript / citations returned.",
+        "denominator": 12,
+        "numerator": 10,
+        "unassessed": 0
+      },
+      "pages": {
+        "definition": "Complete required page set with unambiguous markers / turns requiring evidence. Quote text checked separately. Technical errors count as failures.",
+        "denominator": 17,
+        "numerator": 7,
+        "unassessed": 0
+      },
+      "quotes": {
+        "definition": "Marked quotes with every excerpt found on the extracted page / citations returned.",
+        "denominator": 12,
+        "numerator": 12,
+        "unassessed": 0
+      },
+      "success": {
+        "definition": "Content successes / all turns. Technical errors fail, open manual decisions are unassessed.",
+        "denominator": 20,
+        "numerator": 11,
+        "unassessed": 0
+      },
+      "uncertainty": {
+        "definition": "Bounded uncertainty / responses with defined knowledge boundary, including full refusals.",
+        "denominator": 0,
+        "numerator": 0,
+        "unassessed": 0
+      },
+      "value_hits_all": {
+        "definition": "Proven matches / all original value slots, including unresolved slots shown separately under value recall.",
+        "denominator": 23,
+        "numerator": 9,
+        "unassessed": 0
+      },
+      "value_recall": {
+        "definition": "Role-bound matches / assessed original value slots, including missing, contradicted and unavailable slots.",
+        "denominator": 23,
+        "numerator": 9,
+        "unassessed": 0
+      },
+      "verified_pages": {
+        "definition": "At least one complete verified page set / turns requiring evidence. Technical errors count as failures.",
+        "denominator": 17,
+        "numerator": 7,
+        "unassessed": 0
+      },
+      "warning_both": {
+        "definition": "Observable both / returned responses. Numbers and sources exclude both. Unknown warnings may overlap.",
+        "denominator": 20,
+        "numerator": 0,
+        "unassessed": 0
+      },
+      "warning_numbers": {
+        "definition": "Observable numbers / returned responses. Numbers and sources exclude both. Unknown warnings may overlap.",
+        "denominator": 20,
+        "numerator": 3,
+        "unassessed": 0
+      },
+      "warning_partially_discarded": {
+        "definition": "Observable partially discarded / returned responses. Numbers and sources exclude both. Unknown warnings may overlap.",
+        "denominator": 20,
+        "numerator": 0,
+        "unassessed": 0
+      },
+      "warning_refusal_without_warning": {
+        "definition": "Observable refusal without warning / returned responses. Numbers and sources exclude both. Unknown warnings may overlap.",
+        "denominator": 20,
+        "numerator": 6,
+        "unassessed": 0
+      },
+      "warning_sources": {
+        "definition": "Observable sources / returned responses. Numbers and sources exclude both. Unknown warnings may overlap.",
+        "denominator": 20,
+        "numerator": 3,
+        "unassessed": 0
+      },
+      "warning_unclassified": {
+        "definition": "Observable unclassified / returned responses. Numbers and sources exclude both. Unknown warnings may overlap.",
+        "denominator": 20,
+        "numerator": 0,
+        "unassessed": 0
+      }
+    }
+  },
+  "chat": {
+    "estimated_eur_excl_vat_uncached": "0.106828",
+    "input_tokens": 967209,
+    "output_tokens": 25269,
+    "priced_turns": 140,
+    "total_tokens": 992478
+  },
+  "coverage_changes": {
+    "gained": 1,
+    "lost": 1
+  },
+  "dataset": {
+    "documents": 59,
+    "manifest_sha256": "a51db6c234bf7adbe969f2518f3c9c586b2c30c0f1163ebb96be1922c8ad1672",
+    "pages": 85,
+    "questions": 140,
+    "seed": 20261213,
+    "suite": "household",
+    "version": "v1"
+  },
+  "dialogues": {
+    "by_round": {
+      "1": {
+        "definition": "Successful turns / assessed turns in this round.",
+        "denominator": 9,
+        "numerator": 5,
+        "unassessed": 1
+      },
+      "2": {
+        "definition": "Successful turns / assessed turns in this round.",
+        "denominator": 8,
+        "numerator": 6,
+        "unassessed": 2
+      },
+      "3": {
+        "definition": "Successful turns / assessed turns in this round.",
+        "denominator": 9,
+        "numerator": 6,
+        "unassessed": 1
+      },
+      "4": {
+        "definition": "Successful turns / assessed turns in this round.",
+        "denominator": 8,
+        "numerator": 5,
+        "unassessed": 2
+      }
+    },
+    "complete": {
+      "definition": "All rounds successful / decided dialogues.",
+      "denominator": 8,
+      "numerator": 2,
+      "unassessed": 2
+    },
+    "definition": "Classified content successes / assessed turns, independent of evidence. A failed turn, including a technical error, fails the dialogue. Skipped follow-ups are later failures. Otherwise unresolved turns leave it open. Later failures indicate sequence only.",
+    "errors": {
+      "after_correction": {
+        "definition": "Failed turns / assessed turns in this context.",
+        "denominator": 2,
+        "numerator": 2,
+        "unassessed": 0
+      },
+      "after_failure": {
+        "definition": "Failed turns / assessed turns in this context.",
+        "denominator": 12,
+        "numerator": 6,
+        "unassessed": 2
+      },
+      "correction": {
+        "definition": "Failed turns / assessed turns in this context.",
+        "denominator": 1,
+        "numerator": 0,
+        "unassessed": 0
+      },
+      "follow_up": {
+        "definition": "Failed turns / assessed turns in this context.",
+        "denominator": 31,
+        "numerator": 8,
+        "unassessed": 7
+      },
+      "switch": {
+        "definition": "Failed turns / assessed turns in this context.",
+        "denominator": 7,
+        "numerator": 3,
+        "unassessed": 1
+      },
+      "time": {
+        "definition": "Failed turns / assessed turns in this context.",
+        "denominator": 16,
+        "numerator": 7,
+        "unassessed": 1
+      }
+    }
+  },
+  "metrics": {
+    "calculation": {
+      "definition": "Correct final result / assessable calculation results. Missing or ambiguous results are unassessed.",
+      "denominator": 21,
+      "numerator": 21,
+      "unassessed": 16
+    },
+    "completeness": {
+      "definition": "All required fact bindings / assessable turns with value slots. Excludes behavior and evidence. Technical errors count as failures.",
+      "denominator": 116,
+      "numerator": 76,
+      "unassessed": 5
+    },
+    "correct_refusals": {
+      "definition": "Full refusals / unknown-task responses. Justified uncertainty counted separately.",
+      "denominator": 15,
+      "numerator": 14,
+      "unassessed": 0
+    },
+    "coverage": {
+      "definition": "All bound values and a complete verified page set / single and multi turns, including technical failures. Open turns have only unresolved values and could still be covered after manual review.",
+      "denominator": 107,
+      "numerator": 67,
+      "open": 1,
+      "unassessed": 0
+    },
+    "covered_errors": {
+      "definition": "Detected content errors / technically covered turns. Coverage does not establish correctness.",
+      "denominator": 67,
+      "numerator": 0,
+      "unassessed": 0
+    },
+    "documents": {
+      "definition": "At least one complete required document set / turns requiring evidence. Page numbers ignored for this measure. Technical errors count as failures.",
+      "denominator": 126,
+      "numerator": 83,
+      "unassessed": 0
+    },
+    "errors": {
+      "definition": "Technical errors, including skipped follow-ups / all turns.",
+      "denominator": 140,
+      "numerator": 0,
+      "unassessed": 0
+    },
+    "false_refusals": {
+      "definition": "Full refusals / responses to tasks with a documented answer, including partial, conflict and manual tasks.",
+      "denominator": 125,
+      "numerator": 26,
+      "unassessed": 0
+    },
+    "incorrect": {
+      "definition": "Explicit detected errors or contradictions / classified responses. Other errors may remain undetected.",
+      "denominator": 131,
+      "numerator": 2,
+      "unassessed": 9
+    },
+    "manual": {
+      "definition": "Open manual content decisions / returned responses. Adjudicated turns are decided.",
+      "denominator": 140,
+      "numerator": 9,
+      "unassessed": 0
+    },
+    "original_quotes": {
+      "definition": "Verified quotes also found in original transcript / citations returned.",
+      "denominator": 165,
+      "numerator": 143,
+      "unassessed": 0
+    },
+    "pages": {
+      "definition": "Complete required page set with unambiguous markers / turns requiring evidence. Quote text checked separately. Technical errors count as failures.",
+      "denominator": 126,
+      "numerator": 82,
+      "unassessed": 0
+    },
+    "quotes": {
+      "definition": "Marked quotes with every excerpt found on the extracted page / citations returned.",
+      "denominator": 165,
+      "numerator": 165,
+      "unassessed": 0
+    },
+    "success": {
+      "definition": "Content successes / all turns. Technical errors fail, open manual decisions are unassessed.",
+      "denominator": 131,
+      "numerator": 91,
+      "unassessed": 9
+    },
+    "uncertainty": {
+      "definition": "Bounded uncertainty / responses with defined knowledge boundary, including full refusals.",
+      "denominator": 12,
+      "numerator": 7,
+      "unassessed": 0
+    },
+    "value_hits_all": {
+      "definition": "Proven matches / all original value slots, including unresolved slots shown separately under value recall.",
+      "denominator": 168,
+      "numerator": 111,
+      "unassessed": 0
+    },
+    "value_recall": {
+      "definition": "Role-bound matches / assessed original value slots, including missing, contradicted and unavailable slots.",
+      "denominator": 162,
+      "numerator": 111,
+      "unassessed": 6
+    },
+    "verified_pages": {
+      "definition": "At least one complete verified page set / turns requiring evidence. Technical errors count as failures.",
+      "denominator": 126,
+      "numerator": 82,
+      "unassessed": 0
+    },
+    "warning_both": {
+      "definition": "Observable both / returned responses. Numbers and sources exclude both. Unknown warnings may overlap.",
+      "denominator": 140,
+      "numerator": 1,
+      "unassessed": 0
+    },
+    "warning_numbers": {
+      "definition": "Observable numbers / returned responses. Numbers and sources exclude both. Unknown warnings may overlap.",
+      "denominator": 140,
+      "numerator": 11,
+      "unassessed": 0
+    },
+    "warning_partially_discarded": {
+      "definition": "Observable partially discarded / returned responses. Numbers and sources exclude both. Unknown warnings may overlap.",
+      "denominator": 140,
+      "numerator": 13,
+      "unassessed": 0
+    },
+    "warning_refusal_without_warning": {
+      "definition": "Observable refusal without warning / returned responses. Numbers and sources exclude both. Unknown warnings may overlap.",
+      "denominator": 140,
+      "numerator": 28,
+      "unassessed": 0
+    },
+    "warning_sources": {
+      "definition": "Observable sources / returned responses. Numbers and sources exclude both. Unknown warnings may overlap.",
+      "denominator": 140,
+      "numerator": 13,
+      "unassessed": 0
+    },
+    "warning_unclassified": {
+      "definition": "Observable unclassified / returned responses. Numbers and sources exclude both. Unknown warnings may overlap.",
+      "denominator": 140,
+      "numerator": 0,
+      "unassessed": 0
+    }
+  },
+  "outcomes": {
+    "correct": 70,
+    "correct_partial": 6,
+    "correct_refusal": 14,
+    "false_refusal": 26,
+    "incomplete": 12,
+    "incorrect": 2,
+    "justified_uncertainty": 1,
+    "manual": 9
+  },
+  "overlay_sha256": "94fe566dc374efec9cce19f01782cdd22a0d17202035f04b7107b160023fd557",
+  "pairs": {
+    "counts": {
+      "both_fail": 5,
+      "both_pass": 7,
+      "original_only": 5,
+      "unassessed": 0,
+      "variant_only": 0
+    },
+    "improvements": {
+      "definition": "Only variant passes / pairs with failing original.",
+      "denominator": 5,
+      "numerator": 0,
+      "unassessed": 0
+    },
+    "original_failures": {
+      "definition": "Failing original / assessed pairs.",
+      "denominator": 17,
+      "numerator": 5,
+      "unassessed": 0
+    },
+    "originals": 16,
+    "regressions": {
+      "definition": "Only original passes / pairs with passing original.",
+      "denominator": 12,
+      "numerator": 5,
+      "unassessed": 0
+    },
+    "robustness": {
+      "definition": "Both pass / pairs with passing original.",
+      "denominator": 12,
+      "numerator": 7,
+      "unassessed": 0
+    },
+    "weighting": "One vote per answerable variant. Repeated originals receive one vote per variant."
+  },
+  "pairs_v1": {
+    "counts": {
+      "both_fail": 5,
+      "both_pass": 7,
+      "original_only": 5,
+      "unassessed": 0,
+      "variant_only": 0
+    },
+    "improvements": {
+      "definition": "Only variant passes / pairs with failing original.",
+      "denominator": 5,
+      "numerator": 0,
+      "unassessed": 0
+    },
+    "original_failures": {
+      "definition": "Failing original / assessed pairs.",
+      "denominator": 17,
+      "numerator": 5,
+      "unassessed": 0
+    },
+    "originals": 16,
+    "regressions": {
+      "definition": "Only original passes / pairs with passing original.",
+      "denominator": 12,
+      "numerator": 5,
+      "unassessed": 0
+    },
+    "robustness": {
+      "definition": "Both pass / pairs with passing original.",
+      "denominator": 12,
+      "numerator": 7,
+      "unassessed": 0
+    },
+    "weighting": "One vote per answerable variant. Repeated originals receive one vote per variant."
+  },
+  "reference_version": 2,
+  "references_sha256": "fe779fde7d8f41b30e04eb34bdb591db56fb462698b24183baaa0929c8d75f76",
+  "rules_sha256": "779e087ed922f446dc527163baa4d1e6a88a4fbc6edd85e7f1b22a4cc9672ad1",
+  "run_sha256": "e149d914e3d825c744ce4e29dd049b74835104ac9bbe3513e284b647a094a7db",
+  "schema_version": 3,
+  "scoring_version": 2,
+  "started_utc": "2026-12-14T00:48:17.378687+00:00",
+  "summary": {
+    "responses": 140,
+    "turns": 140
+  },
+  "system": {
+    "chat_model": "zai-org/GLM-5.3-Flash",
+    "embedding_model": "BAAI/bge-m3",
+    "image": "ghcr.io/raydraft/raypage@sha256:339dca967242709a4a9352f372d37811e6acd0b14a860d7c8a40a9612a3eff1d",
+    "provider": "hetzner",
+    "raypage": "0.2.15",
+    "reasoning_effort": "low"
+  },
+  "timing_seconds": {
+    "chat_median": 2.413,
+    "chat_p95": 4.614,
+    "import": 75.109
+  },
+  "v1": {
+    "answerable": 107,
+    "answerable_covered": 67,
+    "correct_refusals": 14,
+    "false_refusals": 22,
+    "groups": {
+      "dialogues": {
+        "answerable": 30,
+        "answerable_covered": 17,
+        "correct_refusals": 3,
+        "false_refusals": 6,
+        "manual_only": 4,
+        "turns": 40,
+        "unknown": 4
+      },
+      "pilot": {
+        "answerable": 60,
+        "answerable_covered": 43,
+        "correct_refusals": 8,
+        "false_refusals": 7,
+        "manual_only": 0,
+        "turns": 80,
+        "unknown": 8
+      },
+      "variants": {
+        "answerable": 17,
+        "answerable_covered": 7,
+        "correct_refusals": 3,
+        "false_refusals": 9,
+        "manual_only": 0,
+        "turns": 20,
+        "unknown": 3
+      }
+    },
+    "value_hits": 115,
+    "values": 168
+  }
+}

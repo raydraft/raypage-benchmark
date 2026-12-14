@@ -9,14 +9,29 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from .corpus import generate
+from .report_v2 import ratio
+from .rescore import compare, store
 from .scoring import coverage, live_path, load_run, metrics
-from .stack import APP, BASELINE
 
 # Public dataset names are independent of local folder names and generation order.
 DATASETS = {"pilot": "pilot", "extended": "extended", "household": "v1"}
 START = "<!-- benchmark-results -->"
 END = "<!-- /benchmark-results -->"
 TOKEN_FIELDS = ("input_tokens", "output_tokens", "total_tokens")
+SCHEMA = 3  # of the scoring-2 aggregate
+LABELS = {
+    "pilot": "Original questions",
+    "variants": "Language variants",
+    "dialogues": "Four-turn chats",
+}
+COLUMNS = (
+    *("Dataset", "Raypage", "Provider", "Chat", "Embeddings", "Reasoning", "Questions"),
+    *("Coverage", "Coverage scoring 1", "Content success", "False refusals", "Errors", "Chat cost"),
+)
+GROUP_COLUMNS = (
+    *("Question group", "Questions", "Coverage", "Content success"),
+    *("False refusals", "Correct refusals"),
+)
 
 
 def verify_dataset(spec, run):
@@ -81,11 +96,11 @@ def public_result(path):
         "started_utc": started.astimezone(UTC).isoformat(),
         "dataset": dataset,
         "system": {
-            "raypage": BASELINE["version"],
-            "image": APP,
-            "provider": BASELINE["provider"],
-            "chat_model": BASELINE["chat_model"],
-            "embedding_model": BASELINE["embedding_model"],
+            "raypage": run["profile"]["version"],
+            "image": run["image"],
+            "provider": run["profile"]["provider"],
+            "chat_model": run["profile"]["chat_model"],
+            "embedding_model": run["profile"]["embedding_model"],
             "reasoning_effort": run["reasoning_effort"],
         },
         "summary": {
@@ -128,33 +143,124 @@ def result_path(result):
     return path
 
 
-def ratio(found, total):
-    return f"{found}/{total} ({found / total:.1%})" if total else "—"
+def comparison_path(result):
+    target = result_path(result)
+    return target.parent / "scoring-2" / target.name
 
 
-def table_row(result):
-    system, summary, chat = result["system"], result["summary"], result["chat"]
-    dataset = result["dataset"]
-    found, total = summary["answerable_covered"], summary["answerable"]
+def serialize(data, **options):
+    return json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False, **options) + "\n"
+
+
+def aggregate(path, original):
+    """Scoring-2 counts and rates beside the scoring-1 context, never answers or turn ids."""
+    result, *_ = compare(path)
+    summary = original["summary"]
+    data = {
+        "schema_version": SCHEMA,
+        **{key: original[key] for key in ("started_utc", "dataset", "system")},
+        "summary": {key: summary[key] for key in ("turns", "responses")},
+        **{key: original[key] for key in ("timing_seconds", "chat")},
+        **{
+            key: result[key]
+            for key in (
+                "scoring_version",
+                "reference_version",
+                "overlay_sha256",
+                "run_sha256",
+                "rules_sha256",
+                "references_sha256",
+                "adjudications_sha256",
+                "metrics",
+                "by_group",
+                "outcomes",
+                "v1",
+            )
+        },
+        "adjudications": {
+            "applied": result["adjudications"]["applied"],
+            "overrides": len(result["adjudications"]["overrides"]),
+        },
+        "coverage_changes": {k: len(v) for k, v in result["coverage_changes"].items()},
+        "dialogues": {k: v for k, v in result["dialogues"].items() if k != "chats"},
+    }
+    for key in ("pairs_v1", "pairs"):
+        paired = result[key]
+        data[key] = {k: v for k, v in paired.items() if k != "weights"}
+        data[key]["originals"] = len(paired["weights"])
+    return data
+
+
+def published(skip=()):
+    """Every published run by scoring-1 path: [scoring-1 result, scoring-2 aggregate or None]."""
+    runs = {}
+    for pattern, locate, slot in (
+        ("*/raypage-*/*.json", result_path, 0),
+        ("*/raypage-*/scoring-2/*.json", comparison_path, 1),
+    ):
+        for existing in Path("results").glob(pattern):
+            if existing in skip:
+                continue
+            record = json.loads(existing.read_bytes())
+            if locate(record) != existing:
+                raise ValueError(f"Unexpected result filename {existing}")
+            if slot and record["schema_version"] < SCHEMA:
+                raise ValueError(f"Outdated {existing}. Publish its run again with --replace.")
+            runs.setdefault(result_path(record), [None, None])[slot] = record
+    return runs
+
+
+def row(cells):
+    return "| " + " | ".join(map(str, cells)) + " |"
+
+
+def heading(columns, text):
+    """Header and alignment rows: the first `text` columns left, the rest right."""
+    return [row(columns), "|" + "|".join(["---"] * text + ["---:"] * (len(columns) - text)) + "|"]
+
+
+def share(m):
+    """Scoring-2 rate with the percentage of its lower bound."""
+    return f"{ratio(m)} ({m['numerator'] / m['denominator']:.1%})" if m["denominator"] else "—"
+
+
+def success(m):
+    return share(m) + (f" · {m['unassessed']} open" if m["unassessed"] else "")
+
+
+def table_row(first, second):
+    base = second or first
+    system, chat, turns = base["system"], base["chat"], base["summary"]["turns"]
+    old = first["summary"] if first else second["v1"]
+    link = comparison_path(base) if second else result_path(base)
     cost = chat["estimated_eur_excl_vat_uncached"]
-    cost_label = (
-        f"€{float(cost):.4f}"
-        if cost is not None and chat["priced_turns"] == summary["turns"]
-        else "—"
-    )
-    return (
-        f"| [{dataset['version']}]({result_path(result).as_posix()}) | {system['raypage']} | "
-        f"{system['provider']} | {system['chat_model']} | {system['embedding_model']} | "
-        f"{system['reasoning_effort']} | {summary['turns']} | {ratio(found, total)} | {cost_label} |"
-    )
+    priced = cost is not None and chat["priced_turns"] == turns
+    m = second["metrics"] if second else None
+    cells = [
+        f"[{base['dataset']['version']}]({link.as_posix()})",
+        system["raypage"],
+        system["provider"],
+        system["chat_model"],
+        system["embedding_model"],
+        system["reasoning_effort"],
+        turns,
+        share(m["coverage"]) if m else "—",
+        share({"numerator": old["answerable_covered"], "denominator": old["answerable"]}),
+        success(m["success"]) if m else "—",
+        ratio(m["false_refusals"]) if m else "—",
+        ratio(m["errors"]) if m else "—",
+        f"€{float(cost):.4f}" if priced else "—",
+    ]
+    return row(cells)
 
 
-def run_details(result):
-    dataset, timing = result["dataset"], result["timing_seconds"]
-    started = datetime.fromisoformat(result["started_utc"])
+def run_details(first, second):
+    base = second or first
+    dataset, timing = base["dataset"], base["timing_seconds"]
+    started = datetime.fromisoformat(base["started_utc"])
     overview = (
         f"{dataset['documents']} documents · {dataset['pages']} pages · "
-        f"{result['summary']['responses']}/{dataset['questions']} responses"
+        f"{base['summary']['responses']}/{dataset['questions']} responses"
     )
     if timing["chat_median"] is not None:
         overview += (
@@ -165,56 +271,57 @@ def run_details(result):
         "",
         overview,
         "",
-        "| Question group | Questions | Coverage | False refusals | Correct refusals |",
-        "|---|---:|---:|---:|---:|",
+        *heading(GROUP_COLUMNS, 1),
     ]
-    labels = {
-        "pilot": "Original questions",
-        "variants": "Language variants",
-        "dialogues": "Four-turn chats",
-    }
-    for group, stats in result["by_group"].items():
-        lines.append(
-            f"| {labels[group]} | {stats['turns']} | "
-            f"{ratio(stats['answerable_covered'], stats['answerable'])} | "
-            f"{stats['false_refusals']}/{stats['answerable']} | "
-            f"{stats['correct_refusals']}/{stats['unknown']} |"
-        )
+    for group, label in LABELS.items():  # stored aggregates sort their keys
+        if group not in base["by_group"]:
+            continue
+        stats = base["by_group"][group]
+        if second:
+            cells = [stats["errors"]["denominator"], share(stats["coverage"])]
+            cells += [success(stats["success"]), ratio(stats["false_refusals"])]
+            cells.append(ratio(stats["correct_refusals"]))
+        else:
+            cells = [stats["turns"], *["—"] * 4]
+        lines.append(row([label, *cells]))
     return "\n".join(lines)
 
 
-def publish(path: Path):
-    result = public_result(live_path(path))
+def results_table(runs):
+    rows = [table_row(*runs[key]) for key in sorted(runs)]
+    latest = max(runs.values(), key=lambda r: datetime.fromisoformat((r[1] or r[0])["started_utc"]))
+    return "\n".join(
+        [
+            *heading(COLUMNS, 6),
+            *rows,
+            "",
+            run_details(*latest),
+        ]
+    )
+
+
+def publish(path: Path, replace=False):
+    """Write the frozen scoring-1 result, the scoring-2 aggregate and the README table."""
+    path = live_path(path)
+    result = public_result(path)  # includes the canonical regeneration gate
     target = result_path(result)
-    content = json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+    content = serialize(result)
     if target.exists() and target.read_text(encoding="utf-8") != content:
-        raise ValueError("A different result already exists for this run")
+        raise ValueError(f"A different scoring-1 result exists at {target}. It is never replaced.")
+    second = comparison_path(result)
+    summary = aggregate(path, result)
     readme = Path("README.md")
     before, start, rest = readme.read_text(encoding="utf-8").partition(START)
     _, end, after = rest.partition(END)
     if not start or not end:
         raise ValueError("README results section missing")
-    results = {target: result}
-    for existing in Path("results").glob("*/raypage-*/*.json"):
-        if existing != target:
-            record = json.loads(existing.read_bytes())
-            if result_path(record) != existing:
-                raise ValueError("Unexpected result filename")
-            results[existing] = record
-    table = "\n".join(
-        [
-            "| Dataset | Raypage | Provider | Chat | Embeddings | Reasoning | Questions | Coverage | Chat cost |",
-            "|---|---|---|---|---|---|---:|---:|---:|",
-            *(table_row(results[key]) for key in sorted(results)),
-            "",
-            run_details(
-                max(results.values(), key=lambda r: datetime.fromisoformat(r["started_utc"]))
-            ),
-        ]
-    )
-    target.parent.mkdir(parents=True, exist_ok=True)
+    runs = published(skip={target, second})
+    runs[target] = [result, summary]
+    table = results_table(runs)
+    store({second: serialize(summary, sort_keys=True)}, replace)
     if not target.exists():
+        target.parent.mkdir(parents=True, exist_ok=True)
         with target.open("x", encoding="utf-8") as file:
             file.write(content)
     readme.write_text(f"{before}{START}\n{table}\n{END}{after}", encoding="utf-8")
-    return target
+    return target, second

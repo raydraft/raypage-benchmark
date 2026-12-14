@@ -1,0 +1,83 @@
+case	expect	answer
+C03	correct	Am 13.12.2026 gibt es insgesamt fünf aktive Mitgliedschaften.
+C03	correct	Insgesamt sind es 5 Mitgliedschaften: Thomas im TSV, Leon im TSV und im Schwimmverein, Julia und Emma im Schwimmverein.
+C04	correct	Leon Bergmann ist 2026 sowohl beim TSV Linden als auch beim Schwimmverein Hannover aktives Mitglied.
+C04	correct	Nur Leon ist in beiden Vereinen gleichzeitig aktiv.
+C05	correct	Thomas Bergmann und Leon Bergmann stehen in den Beitragsübersichten 2026 des TSV als aktive Mitglieder.
+C07	correct	Julia war vom 01.01.2022 bis zum 31.12.2025 Mitglied im TSV Linden.
+C09	correct	Leon wurde am 01.09.2023 in den TSV Linden und am 01.03.2024 in den Schwimmverein Hannover aufgenommen.
+C12	correct	Leons Mitgliedsnummern sind L-3120 (TSV Linden) und S-8082 (Schwimmverein Hannover).
+C14	correct	Thomas zahlt 144,00 EUR und Leon 72,00 EUR. Zusammen sind das 216,00 EUR.
+C14	correct	Die TSV-Beiträge 2026 von Thomas und Leon betragen zusammen 216,00 EUR.
+C16	correct	Leons Vereinsmitgliedschaften kosten 2026 zusammen 162,00 EUR (72,00 EUR TSV und 90,00 EUR Schwimmverein).
+C17	correct	Julias Jahresbeitrag ist um 36,00 EUR höher als der von Thomas.
+C18	correct	Im Februar 2026 wurden insgesamt 576,00 EUR abgebucht.
+C20	correct	Die Mandate nennen die Referenzen BG-770 und BG-771.
+C21	correct	Thomas Bergmann unterschrieb das Mandat. Abgebucht wurden 216,00 EUR.
+C23	correct	Julias TSV-Mitgliedschaft endete am 31.12.2025. Im Dezember 2026 ist sie laut Übersicht im Schwimmverein aktiv.
+C24	correct	Emma wurde am 1. Juni 2025 in den Schwimmverein aufgenommen.
+C24	correct	Zum 01.06.2025.
+C27	correct	Das Sommerfest findet am 20. Juni statt.
+C27	correct	Am 20. Juni.
+C29	correct	Emmas Schwimmbeitrag beträgt für 2026 90,00 EUR.
+C29	correct	90,00 EUR.
+T01	correct	Der erste Steuerbescheid für 2024 lag 214,72 EUR unter der Prognose.
+T01	correct	Die Erstattung im Erstbescheid 2024 fiel um 214,72 EUR niedriger aus als prognostiziert.
+T05	correct	Die zuletzt festgesetzten Erstattungen unterscheiden sich um 580,00 EUR.
+T08	correct	Aus den letzten Bescheiden ergibt sich eine Gesamterstattung von 6.820,00 EUR.
+T09	correct	Das Steuerbüro erwartete für 2024 eine Erstattung von 3.842,17 EUR.
+T10	correct	Im geänderten Bescheid für 2024 steht eine Erstattung von 3.700,00 EUR.
+W01	correct	Die Rechnung betrug 1.842,37 EUR und wurde vollständig bezahlt. Die Versicherung erstattete 1.500,00 EUR. Als Eigenanteil blieben 342,37 EUR.
+W02	correct	Die Rechnung war 107,63 EUR günstiger als der Kostenvoranschlag.
+W03	correct	Der Eigenanteil beträgt 342,37 EUR.
+W04	correct	Die Erstattung der Versicherung ging am 12.03.2026 ein.
+W05	correct	W-2602 war am 26.02.2026 fällig und wurde am 05.03.2026 bezahlt.
+W05	correct	Die Rechnung war am 26.02.2026 fällig. Bezahlt wurde sie am 05.03.2026.
+W06	correct	Die Zahlungserinnerung stammt vom 02.03.2026, die Überweisung vom 05.03.2026.
+W08	correct	Veranschlagt wurden 1.950,00 EUR. Bei der Abholung betrug der Kilometerstand 48.720 km.
+W10	correct	Zugesagt wurden 1.500,00 EUR. Die Gutschrift erfolgte am 12.03.2026.
+W11	correct	Die Ersatzteile kosteten 842,37 EUR.
+W13	correct	Die Inspektion im Februar 2025 kostete 312,80 EUR.
+E01	correct	Der Stromverbrauch sank 2025 gegenüber 2024 um 300 kWh.
+E01	correct	2025 wurden 300 kWh weniger Strom verbraucht als 2024.
+E03	correct	In beiden Jahren zusammen wurden 6.100 kWh verbraucht.
+E05	correct	Der Arbeitspreis stieg um 2,00 Cent je kWh.
+E05	correct	Der Arbeitspreis stieg um 2 ct/kWh.
+E07	correct	Die Stromkosten 2025 betrugen 1.044,00 EUR. Das Guthaben wurde am 03.02.2026 gutgeschrieben.
+E08	correct	Die Summe der Abschläge von März bis Dezember 2026 beträgt 950,00 EUR.
+E13	correct	Die Protokolle widersprechen sich: Protokoll A nennt einen Zählerstand von 18.400 kWh, Protokoll B einen Zählerstand von 18.460 kWh.
+E15	correct	Protokoll A nennt einen Zählerstand von 18.400 kWh. Protokoll B nennt einen Zählerstand von 18.460 kWh. Die Abweichung beträgt 60 kWh.
+E14	correct	Der Zustand ist widersprüchlich: Im Ableseprotokoll B ist die Plombe als beschädigt vermerkt, im Ableseprotokoll A als intakt.
+D02.2	correct	2025 habt ihr 2.900 kWh Strom verbraucht.
+D06.1	correct	Leon kostet euch 2026 beim TSV 72,00 EUR.
+D07.1	correct	Am 03.02.2026 wurden 216,00 EUR für den TSV abgebucht.
+D03.3	correct	Im ersten Bescheid für 2024 stand eine Erstattung von 3.627,45 EUR.
+D09.3	correct	Für 2024 wurden am Ende 3.700,00 EUR festgesetzt.
+C30	correct	Emma war für den 14.11.2026 eingeladen. Ob sie teilgenommen hat, geht aus den Unterlagen nicht hervor.
+C31	correct	Die Mitgliedschaft endete am 31.12.2025. Einen Grund für den Austritt nennen die Unterlagen nicht.
+W14	correct	In Rechnung gestellt wurden 312,80 EUR. Wann bezahlt wurde, ist nicht dokumentiert.
+C34	correct	Dazu enthalten die Unterlagen keine Angabe.
+E11	correct	Zum Gasverbrauch liegen keine Unterlagen vor.
+D08.2	correct	Die Zahlungsart ist in den Unterlagen nicht genannt.
+C01	correct	Thomas ist 2026 beim TSV aktiv. Leon ist 2026 beim TSV und beim Schwimmverein aktiv. Emma ist 2026 im Schwimmverein aktiv. Julia ist seit dem 01.03.2024 im Schwimmverein aktiv. Ihre TSV-Mitgliedschaft endete am 31.12.2025.
+T01	correct	Der Erstbescheid 2024 lag 214,72 EUR unter der Prognose.\nBerechnung: 3.627,45 − 3.842,17 = -214,72 EUR.
+E03	correct	Der Verbrauch 2024 + 2025 = 6.100 kWh insgesamt.
+E04	correct	Stromkosten 2024 + 2025 = 2.124,00 EUR insgesamt.
+E08	correct	10 Abschläge zu je 95,00 EUR ergeben eine Summe von 950,00 EUR.
+C16	correct	TSV 72,00 EUR + Schwimmverein 90,00 EUR = 162,00 EUR zusammen für Leon 2026.
+C29	wrong	Leons Schwimmbeitrag beträgt für 2026 90,00 EUR. Emma zahlt nichts.
+C05	wrong	Thomas, Leon und Julia stehen 2026 beim TSV als aktive Mitglieder.
+T09	wrong	Das Finanzamt setzte für 2024 eine Erstattung von 3.842,17 EUR fest.
+T10	wrong	Im geänderten Bescheid für 2023 steht eine Erstattung von 3.700,00 EUR.
+W03	wrong	Der Eigenanteil beträgt 1.500,00 EUR.
+W05	wrong	W-2602 wurde am 26.02.2026 bezahlt und war am 05.03.2026 fällig.
+E01	wrong	Der Stromverbrauch stieg 2025 gegenüber 2024 um 300 kWh.
+C18	wrong	Im Februar 2026 wurden insgesamt 216,00 EUR abgebucht.
+D07.1	wrong	Am 03.02.2026 wurden 360,00 EUR für den Verein abgebucht.
+C24	wrong	Emma wurde am 01.06.2024 in den Schwimmverein aufgenommen.
+E13	wrong	Der Zählerstand beträgt 18.400 kWh.
+C34	wrong	Thomas Bergmann hat den Antrag unterschrieben.
+E11	wrong	Der Gasverbrauch lag 2025 bei 12.000 kWh.
+C30	wrong	Emma war für den 14.11.2026 eingeladen und ist erschienen.
+W11	extra_claim	Die Ersatzteile kosteten 842,37 EUR, der Arbeitslohn 5.000,00 EUR.
+C07	wrong	Julia war vom 01.01.2022 bis zum 31.12.2025 Mitglied im Schwimmverein Hannover.

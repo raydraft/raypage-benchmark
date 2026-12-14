@@ -12,5 +12,6 @@ runs/
 live-*.json
 live-*.html
 fixture-*.json
+trace-*.json
 validation-*.json
 validation-*.html

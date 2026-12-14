@@ -1,9 +1,6 @@
-"""Indicative Hetzner usage costs in EUR before VAT, caching and invoice rounding."""
+"""Indicative usage costs in EUR before VAT, caching and invoice rounding."""
 
 from decimal import Decimal
-
-# https://www.hetzner.com/ai/inference-api/ — GLM 5.3 Flash and BGE M3
-RATES = {"as_of": "2026-12-14", "input": "0.10", "output": "0.40", "embedding": "0.01"}
 
 
 def cost(rates, *, incoming, outgoing, embeddings=0):
@@ -15,19 +12,20 @@ def cost(rates, *, incoming, outgoing, embeddings=0):
     return f"{total / 1_000_000:.6f}"
 
 
-def estimate(spec, references):
+def estimate(spec, references, rates, repeats=1):
+    """Documents are embedded once; questions are embedded and answered once per pass."""
     turns = spec["turns"]
     characters = sum(len(page) for doc in references["documents"].values() for page in doc["pages"])
-    characters += sum(len(turn["question"]) for turn in turns)
+    characters += repeats * sum(len(turn["question"]) for turn in turns)
     tokens = {
-        "incoming": 8000 * len(turns),
-        "outgoing": 400 * len(turns),
+        "incoming": 8000 * len(turns) * repeats,
+        "outgoing": 400 * len(turns) * repeats,
         "embeddings": (characters + 2) // 3,
     }
     return {
-        "rates_eur_per_million": RATES,
+        "rates_eur_per_million": rates,
         "estimated_tokens": tokens,
-        "estimate_eur": cost(RATES, **tokens),
+        "estimate_eur": cost(rates, **tokens),
     }
 
 

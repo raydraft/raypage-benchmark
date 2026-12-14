@@ -1,0 +1,14 @@
+# Baseline: the configuration of every run before profiles existed.
+provider = "hetzner"
+base_url = "https://inference.hetzner.com/v1"
+chat_model = "zai-org/GLM-5.3-Flash"
+embedding_model = "BAAI/bge-m3"
+reasoning_effort = "low"
+json_mode = true
+
+# EUR per million tokens before VAT. https://www.hetzner.com/ai/inference-api/
+[rates]
+as_of = "2026-12-14"
+input = "0.10"
+output = "0.40"
+embedding = "0.01"

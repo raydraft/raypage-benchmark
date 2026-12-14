@@ -6,6 +6,8 @@
 <style>
 * { box-sizing: border-box }
 body { margin: 0 auto; max-width: 1160px; padding: 3vw; background: #f3f6f7; color: #173341; font: 16px/1.5 system-ui }
+table { border-collapse: collapse; text-align:left; font-size:.9rem }
+th, td { padding:.5rem; border-bottom:1px solid #d6e0e5; vertical-align:top }
 header, section { padding: 1.25rem }
 header { background: #123749; color: white; border-radius: 12px }
 h1, h2, h3, dd { margin: 0 }
@@ -55,19 +57,14 @@ blockquote { border-left: 3px solid #96c9bf; padding-left: 1rem; margin: 1rem 0 
 </header>
 <dl>$cards</dl>
 <p class="meta">$notes</p>
-<p>Value and page matches do not establish correctness. Check meaning, attribution and completeness.
-Answerable counts exclude partial, conflicting, manual and unanswerable cases.
-Quotes are checked against extracted text. Differences from the original can include OCR or layout changes.</p>
+$overview
 <nav>
   <h2>Questions</h2>
   <input type="search" aria-label="Search questions and answers" placeholder="Search by ID, text or value">
   <select aria-label="Filter questions">
     <option value=".turn">All questions</option>
     $categories
-    <option value=".flagged">With flags</option>
-    <option value="[data-warning='1']">With warnings</option>
-    <option value="[data-false-refusal='1']">False refusals</option>
-    <option value="[data-refusal='1']">Refusals</option>
+    $legacy_filters
   </select>
   <output></output>
 </nav>

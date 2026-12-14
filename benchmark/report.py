@@ -166,6 +166,8 @@ def report(path: Path):
     title = f"Raypage {profile['version']} · {profile['provider']} · {profile['chat_model']} · {profile['embedding_model']} · reasoning {run['reasoning_effort']}"
     content = Template(Path(__file__).with_name("report.html").read_text(encoding="utf-8"))
     html = content.substitute(
+        overview="<p>Value and page matches do not establish correctness. Check meaning, attribution and completeness.\nAnswerable counts exclude partial, conflicting, manual and unanswerable cases.\nQuotes are checked against extracted text. Differences from the original can include OCR or layout changes.</p>\n",
+        legacy_filters='    <option value=".flagged">With flags</option>\n    <option value="[data-warning=\'1\']">With warnings</option>\n    <option value="[data-false-refusal=\'1\']">False refusals</option>\n    <option value="[data-refusal=\'1\']">Refusals</option>\n',
         filename=escape(path.name),
         profile=escape(title),
         cards="".join(
