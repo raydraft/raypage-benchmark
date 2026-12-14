@@ -4,13 +4,15 @@ import json
 import os
 import secrets
 import subprocess
+import sys
 from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from .corpus import generate, serialize
-from .pricing import estimate, reported_chat_cost
+from .fixture import history_marker
+from .pricing import estimate
 
 APP = "ghcr.io/raydraft/raypage@sha256:339dca967242709a4a9352f372d37811e6acd0b14a860d7c8a40a9612a3eff1d"
 PYTHON = "python@sha256:9aaa474097d094040649f2162a627c0049b408f52138d980916788d80f04802f"
@@ -109,6 +111,28 @@ def configuration(work: Path, live: bool):
     return {"services": services, "networks": networks, "volumes": {"database": {}, "archive": {}}}
 
 
+def local_docker_env():
+    env = {
+        k: os.environ[k]
+        for k in ("PATH", "HOME", "TMPDIR", "USER", "SYSTEMROOT")
+        if k in os.environ
+    }
+    if os.environ.get("DOCKER_CONTEXT"):
+        env["DOCKER_CONTEXT"] = os.environ["DOCKER_CONTEXT"]
+    elif os.environ.get("DOCKER_HOST"):
+        env["DOCKER_HOST"] = os.environ["DOCKER_HOST"]
+    endpoint = subprocess.check_output(
+        ["docker", "context", "inspect", "--format", '{{(index .Endpoints "docker").Host}}'],
+        env=env,
+        text=True,
+    ).strip()
+    if not endpoint.startswith(("unix://", "npipe://")):
+        raise RuntimeError("A local Docker context is required")
+    env.pop("DOCKER_CONTEXT", None)
+    env["DOCKER_HOST"] = endpoint
+    return env
+
+
 def execute(work: Path, live: bool):
     project = "rpb-" + secrets.token_hex(8)
     config = work / "compose.json"
@@ -123,25 +147,7 @@ def execute(work: Path, live: bool):
         "-f",
         str(config),
     ]
-    env = {
-        k: os.environ[k]
-        for k in ("PATH", "HOME", "TMPDIR", "USER", "SYSTEMROOT")
-        if k in os.environ
-    }
-
-    if os.environ.get("DOCKER_CONTEXT"):
-        env["DOCKER_CONTEXT"] = os.environ["DOCKER_CONTEXT"]
-    elif os.environ.get("DOCKER_HOST"):
-        env["DOCKER_HOST"] = os.environ["DOCKER_HOST"]
-    endpoint = subprocess.check_output(
-        ["docker", "context", "inspect", "--format", '{{(index .Endpoints "docker").Host}}'],
-        env=env,
-        text=True,
-    ).strip()
-    if not endpoint.startswith(("unix://", "npipe://")):
-        raise RuntimeError("A local Docker context is required")
-    env.pop("DOCKER_CONTEXT", None)
-    env["DOCKER_HOST"] = endpoint
+    env = local_docker_env()
 
     def compose(*args, capture=False):
         return subprocess.run(
@@ -153,12 +159,12 @@ def execute(work: Path, live: bool):
         ).stdout
 
     try:
+        print("Starting isolated Raypage stack...", file=sys.stderr, flush=True)
         compose("up", "-d", "--wait", "--wait-timeout", "120")
         return json.loads(compose("run", "--rm", "--no-deps", "-T", "client", capture=True))
     finally:
-        import sys
-
         original = sys.exception()
+        print("Removing isolated stack...", file=sys.stderr, flush=True)
         try:
             compose("down", "--volumes", "--timeout", "10")
         except subprocess.CalledProcessError as cleanup:
@@ -168,8 +174,11 @@ def execute(work: Path, live: bool):
 
 
 def check_fixture(record, turns):
+    history = []
     for row, turn in zip(record["observations"], turns, strict=True):
-        prefix = "Im Gespräch" if turn["follow_up"] else "Im Archiv"
+        if not turn["follow_up"]:
+            history = []
+        prefix = f"Kontext {history_marker(history[-6:])} "
         if (
             row["id"] != turn["id"]
             or row.get("error")
@@ -180,18 +189,25 @@ def check_fixture(record, turns):
             or not row["citations"][0]["document"]
         ):
             raise RuntimeError(f"Protocol check failed on {turn['id']}")
+        history.extend(
+            [
+                {"role": "user", "content": turn["question"]},
+                {"role": "assistant", "content": row["answer"][:16000]},
+            ]
+        )
 
 
 def run(root: Path, *, live: bool = False):
     from getpass import getpass
 
+    print("Verifying archive and reference data...", file=sys.stderr, flush=True)
     with TemporaryDirectory() as tmp:
         work = Path(tmp)
         manifest = (root / "manifest.json").read_bytes()
         digest = sha256(manifest).hexdigest()
         bundle = work / "input"
         spec = json.loads(manifest)
-        generate(bundle, spec["seed"])
+        generate(bundle, spec["seed"], suite=spec.get("suite", "pilot"))
         # Send only regenerated synthetic files, never arbitrary host files.
         if (bundle / "manifest.json").read_bytes() != manifest:
             raise ValueError("Corpus differs from the canonical generator output")
@@ -240,13 +256,4 @@ def run(root: Path, *, live: bool = False):
             file.write(serialize(record))
         if not live:
             check_fixture(record, spec["turns"])
-        else:
-            chat = reported_chat_cost(record["observations"], pricing)
-            if chat:
-                print(
-                    f"Reported chat usage for {chat['turns_with_usage']}/{len(spec['turns'])} turns: "
-                    f"EUR {chat['uncached_eur_excl_vat']} before VAT, discounts and rounding. Embeddings excluded."
-                )
-            else:
-                print("Chat cost unavailable: no complete token counts.")
         return output

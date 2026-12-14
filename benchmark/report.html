@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raypage Benchmark · $filename</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0 auto; max-width: 1160px; padding: 3vw; background: #f3f6f7; color: #173341; font: 16px/1.5 system-ui }
+header, section { padding: 1.25rem }
+header { background: #123749; color: white; border-radius: 12px }
+h1, h2, h3, dd { margin: 0 }
+h1 { font-size: 1.65rem }
+h2 { font-size: 1.3rem }
+h3 { font-size: 1rem; margin: .75rem 0 .35rem }
+header, section, summary { overflow-wrap: anywhere }
+code, dd { font-variant-numeric: tabular-nums }
+code { color: #a2eddf }
+dl, .pair { display: grid; gap: .75rem; grid-template-columns: repeat(4, minmax(0, 1fr)) }
+dl div, details { background: white; border-radius: 8px; border: 1px solid #d6e0e5 }
+dl div { padding: .8rem 1rem; display: flex; flex-direction: column-reverse; justify-content: flex-end }
+dt, .meta, output { font-size: .9rem; color: #455f6d }
+dd { font-weight: 650; color: #08675c; font-size: 1.65rem }
+nav { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; margin: 1.8rem 0 1rem }
+input, select { font: inherit; color: inherit; background: white; border: 1px solid #acbcc2; border-radius: 6px; padding: .4rem; max-width: 100% }
+input { flex: 1; min-width: 10rem }
+details { margin-bottom: .6rem }
+summary { cursor: pointer; padding: 1rem }
+summary:hover { background: #e8f4f3 }
+summary b { color: #006a64; margin-right: .4rem }
+small span { display: inline-block; padding: .12rem .45rem; color: #076156; background: #def6eb; border-radius: 4px }
+.flagged small span, .warn { color: #844000; background: #fff0da }
+.warn { padding: .4rem }
+.chat { margin: 1.2rem 0; padding: .25rem .8rem; border-radius: 12px; background: #dcece9 }
+.chat .turn > summary { background: #edf8f6; border-radius: 8px; font-weight: 550 }
+.chat section { padding: .8rem 1rem }
+.chat section details { border: none; margin: 0 }
+.chat section summary { color: #006a64; padding: .4rem 0 }
+.original { margin-top: .75rem; background: #f3f6f7; padding: .8rem }
+.match { outline: 2px solid #067b70 }
+section { border-top: 1px solid #d6e0e5 }
+.pair { grid-template-columns: 1fr 1fr; gap: 1.5rem }
+div[lang], blockquote p { white-space: pre-wrap }
+ul { padding-left: 1.1rem; margin-top: 0 }
+a { color: #00675f }
+blockquote { border-left: 3px solid #96c9bf; padding-left: 1rem; margin: 1rem 0 }
+@media (max-width: 760px) {
+  dl { grid-template-columns: repeat(2, 1fr) }
+  .pair { grid-template-columns: 1fr }
+}
+</style>
+<header>
+  <h1>Raypage Benchmark</h1>
+  <div>$profile</div>
+  <code>$filename</code>
+</header>
+<dl>$cards</dl>
+<p class="meta">$notes</p>
+<p>Value and page matches do not establish correctness. Check meaning, attribution and completeness.
+Answerable counts exclude partial, conflicting, manual and unanswerable cases.
+Quotes are checked against extracted text. Differences from the original can include OCR or layout changes.</p>
+<nav>
+  <h2>Questions</h2>
+  <input type="search" aria-label="Search questions and answers" placeholder="Search by ID, text or value">
+  <select aria-label="Filter questions">
+    <option value=".turn">All questions</option>
+    $categories
+    <option value=".flagged">With flags</option>
+    <option value="[data-warning='1']">With warnings</option>
+    <option value="[data-false-refusal='1']">False refusals</option>
+    <option value="[data-refusal='1']">Refusals</option>
+  </select>
+  <output></output>
+</nav>
+<main>$questions</main>
+<script>
+const search = document.querySelector('input')
+const filter = document.querySelector('select')
+const items = Array.from(document.querySelectorAll('.turn'))
+const groups = Array.from(document.querySelectorAll('article'))
+function update() {
+  const query = search.value.trim().toLowerCase()
+  const matches = items.filter(item => item.matches(filter.value) && item.textContent.toLowerCase().includes(query))
+  const visible = new Set(matches.map(item => item.closest('article')))
+  for (const group of groups) group.hidden = !visible.has(group)
+  for (const item of items) {
+    item.classList.toggle('match', matches.includes(item) && (query !== '' || filter.selectedIndex > 0) && item.closest('.chat') !== null)
+  }
+  document.querySelector('output').textContent = matches.length + ' / ' + items.length + ' matched'
+}
+search.addEventListener('input', update)
+filter.addEventListener('change', update)
+update()
+</script>
+</html>

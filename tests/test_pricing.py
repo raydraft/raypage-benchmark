@@ -9,10 +9,13 @@ from benchmark.pricing import estimate, reported_chat_cost
 @pytest.mark.parametrize(("command", "live"), [("live", True), ("check", False)])
 def test_run_mode_is_explicit(monkeypatch, command, live):
     calls = []
+    reports = []
     monkeypatch.setattr(sys, "argv", ["benchmark", command, "runs/pilot"])
     monkeypatch.setattr(cli, "run", lambda directory, **kwargs: calls.append(kwargs))
+    monkeypatch.setattr(cli, "report", reports.append)
     cli.main()
     assert calls == [{"live": live}]
+    assert len(reports) == int(live)
 
 
 def test_local_estimate_and_reported_usage():

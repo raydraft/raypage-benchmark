@@ -2,6 +2,7 @@
 
 import json
 import secrets
+import sys
 from http.cookiejar import CookieJar
 from pathlib import Path
 from time import monotonic
@@ -10,6 +11,19 @@ from urllib.request import HTTPCookieProcessor, ProxyHandler, Request, build_ope
 
 ORIGIN = "http://raypage:8000"
 ROOT = Path("/input")
+
+
+def progress(phase, completed, total, started, *, status=""):
+    elapsed = max(0, monotonic() - started)
+    remaining = ""
+    if 0 < completed < total:
+        minutes, seconds = divmod(round(elapsed * (total - completed) / completed), 60)
+        remaining = f" | ~{minutes}:{seconds:02d} left in phase"
+    print(
+        f"{phase} {completed}/{total} | {elapsed:.0f}s elapsed{remaining}{status}",
+        file=sys.stderr,
+        flush=True,
+    )
 
 
 def session():
@@ -77,7 +91,9 @@ def ingest(owner, documents):
     identities = {}
     pages = {}
     imports = []
-    for item in documents:
+    started = monotonic()
+    progress("Import", 0, len(documents), started)
+    for i, item in enumerate(documents, 1):
         name = item["id"]
         start = monotonic()
         result = request(owner, "POST", "documents", upload=name)
@@ -102,6 +118,7 @@ def ingest(owner, documents):
         for n in range(1, item["pages"] + 1):
             page = request(owner, "GET", f"versions/{vid}/pages/{n}")
             pages[f"{name}:{n}"] = [block["text"] for block in page["blocks"]]
+        progress("Import", i, len(documents), started)
     docs = request(owner, "GET", "documents")
     ready = {
         (doc["id"], doc["latest_version"]["id"])
@@ -141,12 +158,13 @@ def ask(client, turn, history, identities):
         )
         sources.append(ref["document_id"])
     answer = raw["answer"]
-    history = [
+    # Mirror the temporary chat in the web client, including its six-message window.
+    history = history[-4:] + [
         {"role": "user", "content": question},
         {
             "role": "assistant",
-            "content": answer,
-            "source_document_ids": list(dict.fromkeys(sources)),
+            "content": answer[:16000],
+            "source_document_ids": list(dict.fromkeys(sources))[:20],
         },
     ]
     return {
@@ -170,11 +188,27 @@ def run():
         raise RuntimeError("Unexpected Raypage configuration")
     setup(owner, member)
     identities, pages, imports = ingest(owner, manifest["documents"])
-    accounts = {"owner": owner, "member": member}
+    observations = ask_all(manifest["turns"], {"owner": owner, "member": member}, identities)
+    print(
+        json.dumps(
+            {"profile": profile, "imports": imports, "pages": pages, "observations": observations}
+        )
+    )
+
+
+def ask_all(turns, accounts, identities):
     history = []
+    previous = None
     observations = []
-    for turn in manifest["turns"]:
+    started = monotonic()
+    total = len(turns)
+    progress("Questions", 0, total, started)
+    for i, turn in enumerate(turns, 1):
         start = monotonic()
+        conversation = (turn["account"], turn.get("dialogue"))
+        if not turn["follow_up"] or conversation != previous:
+            history = []
+        previous = conversation
         if turn["follow_up"] and not history:
             row = {"error": "previous_turn_failed"}
         else:
@@ -182,23 +216,19 @@ def run():
                 row, history = ask(
                     accounts[turn["account"]],
                     turn,
-                    history if turn["follow_up"] else [],
+                    history,
                     identities,
                 )
             except (RuntimeError, OSError) as exc:
                 row = {"error": str(exc) if isinstance(exc, RuntimeError) else type(exc).__name__}
                 history = []
         observations.append(dict(id=turn["id"], seconds=monotonic() - start, **row))
-    print(
-        json.dumps(
-            {
-                "profile": profile,
-                "imports": imports,
-                "pages": pages,
-                "observations": observations,
-            }
-        )
-    )
+        if row.get("error"):
+            status = "skipped" if row["error"] == "previous_turn_failed" else "error"
+        else:
+            status = f"citations {len(row['citations'])}, warnings {len(row['warnings'])}"
+        progress("Questions", i, total, started, status=f" | {turn['id']}  {status}")
+    return observations
 
 
 if __name__ == "__main__":

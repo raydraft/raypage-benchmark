@@ -9,3 +9,8 @@ __pycache__/
 *.key
 *.log
 runs/
+live-*.json
+live-*.html
+fixture-*.json
+validation-*.json
+validation-*.html

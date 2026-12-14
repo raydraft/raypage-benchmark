@@ -105,11 +105,27 @@ def check_turn(row, ref, pages, sources=None):
         "quote_issues": dict(problems),
         "source_text_differences": transcription_differences,
         "all_pages": required <= cited if required else None,
+        "missing_pages": [list(page) for page in sorted(required - cited)],
         "needs_review": not row.get("error") and not refusal,
     }
 
 
 def score(root: Path, observations: Path):
+    return metrics(*load_run(root, observations))
+
+
+def live_path(path: Path):
+    if path.is_dir():
+        latest = max(path.glob("live-*.json"), default=None)
+        if latest is None:
+            raise SystemExit(f"No live run found in {path}")
+        return latest
+    if not path.is_file() or path.suffix != ".json":
+        raise SystemExit(f"Expected a live JSON file or run directory, got {path}")
+    return path
+
+
+def load_run(root: Path, observations: Path):
     manifest = (root / "manifest.json").read_bytes()
     labels = (root / "references.json").read_bytes()
     run = json.loads(observations.read_bytes())
@@ -127,7 +143,39 @@ def score(root: Path, observations: Path):
     rows = run["observations"]
     if [r["id"] for r in rows] != [t["id"] for t in spec["turns"]]:
         raise ValueError("Incomplete or reordered turns")
+    return run, refs, spec["turns"]
+
+
+def coverage(details):
+    answerable = [d for d in details if d["kind"] in {"single", "multi"}]
+    return {
+        "turns": len(details),
+        "answerable": len(answerable),
+        "answerable_covered": sum(
+            not d["error"] and not d["missing"] and d["all_pages"] is True for d in answerable
+        ),
+        "false_refusals": sum(d["refusal"] for d in answerable),
+        "manual_only": sum(d["kind"] == "manual" for d in details),
+        "unknown": sum(d["kind"] == "unknown" for d in details),
+        "correct_refusals": sum(d["refusal"] and d["kind"] == "unknown" for d in details),
+    }
+
+
+def metrics(run, refs, turns):
+    rows = run["observations"]
     details = [check_turn(r, refs["cases"][r["id"]], run["pages"], refs["documents"]) for r in rows]
+    groups = {}
+    for turn, detail in zip(turns, details, strict=True):
+        ref = refs["cases"][turn["id"]]
+        if "dialogue" in turn:
+            group = "dialogues"
+            detail["dialogue"] = turn["dialogue"]
+        elif "variant_of" in ref:
+            group = "variants"
+            detail["variant_of"] = ref["variant_of"]
+        else:
+            group = "pilot"
+        groups.setdefault(group, []).append(detail)
     usage = Counter()
     for r in rows:
         usage.update({k: v for k, v in (r.get("usage") or {}).items() if v is not None})
@@ -144,7 +192,9 @@ def score(root: Path, observations: Path):
             counts["total"] += len(fields)
             counts["found"] += sum(contains(" ".join(blocks), v) for v in fields)
     return {
-        "turns": len(rows),
+        **coverage(details),
+        "groups": {name: coverage(items) for name, items in groups.items()},
+        "turns_with_warnings": sum(bool(r.get("warnings")) for r in rows),
         "errors": sum(bool(d["error"]) for d in details) - skipped,
         "skipped": skipped,
         "extra_people_turns": [d["id"] for d in details if d["extra_people"]],
@@ -153,8 +203,6 @@ def score(root: Path, observations: Path):
         "full_page_coverage": sum(d["all_pages"] is True for d in details),
         "with_required_pages": sum(d["all_pages"] is not None for d in details),
         "invalid_quotes": sum(d["invalid_quotes"] for d in details),
-        "false_refusals": sum(d["refusal"] and d["kind"] in {"single", "multi"} for d in details),
-        "correct_refusals": sum(d["refusal"] and d["kind"] == "unknown" for d in details),
         "manual_review": [d["id"] for d in details if d["needs_review"]],
         "extraction": extraction,
         "chat_usage": dict(usage),

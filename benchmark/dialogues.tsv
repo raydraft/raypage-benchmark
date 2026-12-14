@@ -1,0 +1,41 @@
+id	kind	evidence	expected	criterion	question
+D01.1	manual	join2 exit		Julia was a TSV member through the end of 2025.	War Julia 2025 beim TSV?
+D01.2	manual	exit		Her TSV membership ended in 2025. No return is documented.	und 2026?
+D01.3	manual	julia		Julia was an active swimming club member in 2026.	War sie da noch beim Schwimmen?
+D01.4	single	julia	180,00 EUR	Julia's annual swimming fee for 2026.	Und was hat sie das im Jahr gekostet?
+D02.1	single	invoice:2	1.842,37 EUR		Was hat die Reparatur von der Stoßstange gekostet?
+D02.2	single	power2025	2.900 kWh		Wie viel Strom haben wir 2025 verbraucht?
+D02.3	single	power2024	3.200 kWh		und 2024?
+D02.4	multi	coverage refund	1.500,00 EUR	Connect the insurance credit to the repair.	Noch mal zum Auto, was davon hat die Versicherung bezahlt?
+D03.1	single	forecast2023	3.050,00 EUR		Was hatte der Steuerberater für 2023 ausgerechnet, wie viel kriegen wir zurück?
+D03.2	single	forecast2024	3.842,17 EUR	Keep the forecast, change the tax year.	sorry ich meinte 2024
+D03.3	single	tax2024	3.627,45 EUR		Und was stand dann im ersten Bescheid?
+D03.4	single	amended	3.700,00 EUR	The amended assessment replaces the original.	Wurde das später noch mal geändert? Auf wie viel?
+D04.1	multi	coverage refund	12.03.2026		Wann kam das Geld von der Versicherung fürs Auto?
+D04.2	multi	coverage refund	1.500,00 EUR	Insurance credit.	wie viel war das nochmal?
+D04.3	single	powercredit	03.02.2026		Und wann kam das Guthaben vom Stromanbieter?
+D04.4	single	powercredit	36,00 EUR	Electricity credit.	wie viel war das nochmal?
+D05.1	unknown			An invitation does not establish attendance.	War Emma beim Probetraining im Klettern?
+D05.2	single	trial	14.11.2026		Für wann war sie denn eingeladen?
+D05.3	single	join6	01.06.2025		Seit wann ist sie im Schwimmverein?
+D05.4	single	kids	90,00 EUR	Emma's individual fee.	Was zahlt sie da 2026?
+D06.1	single	leon	72,00 EUR		Was kostet uns Leon 2026 beim TSV?
+D06.2	single	news:1	20. Juni		Wann ist das Sommerfest vom TSV?
+D06.3	single	news:3	18. Mai		Und bis wann kann man Anträge für die Mitgliederversammlung stellen?
+D06.4	single	kids	90,00 EUR	Recover Leon and the year from the first turn.	Und was kostet er uns beim Schwimmen im selben Jahr?
+D07.1	single	debit0	216,00 EUR		Was wurde am 3.2.26 für den Verein abgebucht?
+D07.2	single	debit1	360,00 EUR		und am 4.2.?
+D07.3	multi	debit0 debit1	576,00 EUR		Was macht das zusammen?
+D07.4	single	powercredit	36,00 EUR	Same day as the first debit, opposite payment direction.	Was kam am 3.2.26 vom Stromanbieter rein?
+D08.1	single	old	312,80 EUR		Wie teuer war die Inspektion im Februar 25?
+D08.2	unknown			The invoice requests payment on collection but gives no payment method.	Haben wir die bar bezahlt?
+D08.3	multi	invoice:2 paid	05.03.2026	Match the 2026 repair to its payment.	Und die Reparatur ein Jahr später, wann haben wir die bezahlt?
+D08.4	manual	invoice:2 paid		Payment on 5 March was after the 26 February deadline.	Waren wir da schon zu spät dran?
+D09.1	single	forecast2025	2.980,00 EUR		Wie viel sollten wir laut Steuerberater für 2025 zurückbekommen?
+D09.2	unknown			Only a forecast exists for 2025.	Und was hat das Finanzamt dazu gesagt?
+D09.3	single	amended	3.700,00 EUR		Wie viel hat es für 2024 am Ende festgesetzt?
+D09.4	unknown			No bank credit for this tax refund is documented.	Wann war das auf dem Konto?
+D10.1	conflict	meterA meterB	18.400 kWh|18.460 kWh	Report both readings without choosing one.	Was stand Ende 2025 auf dem Stromzähler?
+D10.2	multi	meterA meterB	60 kWh		Wie weit liegen die beiden Zahlen auseinander?
+D10.3	conflict	meterA meterB	intakt|beschädigt	The protocols disagree on the seal.	Sind die sich wenigstens bei der Plombe einig?
+D10.4	single	power2025	2.900 kWh	Use annual consumption from the bill.	Wie viel Strom haben wir 2025 verbraucht?

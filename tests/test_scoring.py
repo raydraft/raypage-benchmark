@@ -3,6 +3,8 @@ from hashlib import sha256
 
 import pytest
 
+from benchmark import raypage
+from benchmark.report import report
 from benchmark.scoring import REFUSAL, check_turn, contains, score
 from benchmark.stack import APP, BASELINE
 
@@ -58,7 +60,10 @@ def test_report_preserves_errors_and_missing_usage(tmp_path):
 
     ref = {"kind": "single", "expected": ["Leon"], "evidence": [["doc", 1]]}
     labels = save("references", {"documents": {}, "cases": {"a": ref, "b": ref}})
-    digest = save("manifest", {"turns": [{"id": "a"}, {"id": "b"}], "references_sha256": labels})
+    turns = [
+        {"id": i, "account": "owner", "question": "Who?", "follow_up": False} for i in ("a", "b")
+    ]
+    digest = save("manifest", {"turns": turns, "references_sha256": labels})
     run = {
         "manifest_sha256": digest,
         "mode": "live",
@@ -70,7 +75,7 @@ def test_report_preserves_errors_and_missing_usage(tmp_path):
         "observations": [
             {
                 "id": "a",
-                "answer": "Leon",
+                "answer": "Leon <script>alert(1)</script>",
                 "seconds": 1,
                 "usage": {"total_tokens": 18, "input_tokens": None},
             },
@@ -82,11 +87,30 @@ def test_report_preserves_errors_and_missing_usage(tmp_path):
     assert result["errors"] == 1 and result["turns"] == 2
     assert result["value_hits"] == 1 and result["values"] == 2
     assert result["chat_usage"] == {"total_tokens": 18} and result["missing_usage"] == 1
+    with pytest.raises(SystemExit, match="No live run"):
+        report(tmp_path)
+    save("live-01", {})
+    save("live-02", run)
+    save("fixture-03", {})
+    summary = report(tmp_path)
+    assert "Responses  1/2" in summary and "Errors 1" in summary
+    html = (tmp_path / "live-02.html").read_text()
+    assert "&lt;script&gt;" in html and "<script>alert" not in html
+    assert "timeout" in html and html.count("<details ") == 2
+    assert report(tmp_path / "live-02.json") == summary
     run["observations"].pop()
     save("output", run)
     with pytest.raises(ValueError, match="Incomplete"):
         score(tmp_path, tmp_path / "output.json")
     assert result["median_seconds"] == result["p95_seconds"] == 1
+
+
+def test_progress_is_separate_from_results(monkeypatch, capsys):
+    monkeypatch.setattr(raypage, "monotonic", lambda: 25)
+    raypage.progress("Questions", 2, 10, 5)
+    captured = capsys.readouterr()
+    assert not captured.out
+    assert "Questions 2/10 | 20s elapsed | ~1:20 left" in captured.err
 
 
 def test_partial_is_not_a_refusal():

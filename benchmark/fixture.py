@@ -5,6 +5,12 @@ from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 
+def history_marker(messages):
+    # Echo a fingerprint of the actual model context without introducing numeric claims.
+    digest = sha256(json.dumps(messages, sort_keys=True).encode()).hexdigest()[:12]
+    return digest.translate(str.maketrans("0123456789", "ghijklmnop"))
+
+
 class Fixture(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -23,13 +29,13 @@ class Fixture(BaseHTTPRequestHandler):
             }
         elif self.path == "/v1/chat/completions":
             request = json.loads(payload["messages"][-1]["content"])
-            prefix = "Im Gespräch" if request["conversation_context"] else "Im Archiv"
+            marker = history_marker(request["conversation_context"])
             first = request["source_excerpts"][0]
             quote = first["text"][:100].strip()
             result = {
                 "paragraphs": [
                     {
-                        "text": f"{prefix} liegt ein Auszug vor.",
+                        "text": f"Kontext {marker} liegt vor.",
                         "sources": [{"id": first["id"], "quote": quote}],
                     },
                     {

@@ -4,6 +4,8 @@ import re
 from decimal import Decimal
 
 from .assessment import assessment
+from .household import INSURER, MANAGER, PLUMBER, TENANTS
+from .household_layout import household_layout
 from .stationery import BOLD, GREY, HOME, INK, MONO, REG, Page
 
 
@@ -544,6 +546,8 @@ def layout(p: Page):
         return assessment(p, amount(p.doc.pages[0]))
     if domain == "wiesenbank":
         return booking(p, body)
+    if p.doc.issuer in (MANAGER, INSURER, PLUMBER, TENANTS) or p.doc.key == "appeal":
+        return household_layout(p, body)
     if domain == "bergmann":
         return letter(p, body)
     p.letterhead()

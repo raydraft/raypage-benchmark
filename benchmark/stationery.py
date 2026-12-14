@@ -8,6 +8,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.utils import simpleSplit
 
 from .archive import CLUBS, Document
+from .household import INSURER, MANAGER, PLUMBER, TENANTS
 
 W, H = A4
 INK = "#1b2125"
@@ -27,6 +28,12 @@ class Office:
 
 
 OFFICES = {
+    MANAGER: Office("#155351", "Am Hofbogen 5", "hofbogen", "Mieterservice", "WOHNEN IN HANNOVER"),
+    INSURER: Office("#392e67", "Falterallee 8", "nordfalter", "Privatkunden", "VERSICHERUNGEN"),
+    PLUMBER: Office(
+        "#125076", "Lindentaler Steg 12", "rohrwerk", "Kundendienst", "SANITÄR + HEIZUNG"
+    ),
+    TENANTS: Office(INK, "Beispielanger 17", "bergmann", "", ""),
     CLUBS[0]: Office(
         "#146041",
         "Am Lindebogen 19",
@@ -84,6 +91,10 @@ HOME = ("Beispielanger 17", "00000 Hannover")
 
 
 def recipient(doc):
+    if doc.issuer == MANAGER:
+        return (TENANTS, *HOME)
+    if doc.issuer == INSURER:
+        return ("Julia Bergmann", *HOME)
     if doc.key == "cancel":
         return (CLUBS[0], "Mitgliederverwaltung", "Am Lindebogen 19", "00000 Hannover")
     if doc.key.startswith("join"):
