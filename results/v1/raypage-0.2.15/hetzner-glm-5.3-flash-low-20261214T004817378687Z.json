@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "scoring_version": 1,
+  "started_utc": "2026-12-14T00:48:17.378687+00:00",
+  "dataset": {
+    "version": "v1",
+    "suite": "household",
+    "seed": 20261213,
+    "manifest_sha256": "a51db6c234bf7adbe969f2518f3c9c586b2c30c0f1163ebb96be1922c8ad1672",
+    "documents": 59,
+    "pages": 85,
+    "questions": 140
+  },
+  "system": {
+    "raypage": "0.2.15",
+    "image": "ghcr.io/raydraft/raypage@sha256:339dca967242709a4a9352f372d37811e6acd0b14a860d7c8a40a9612a3eff1d",
+    "provider": "hetzner",
+    "chat_model": "zai-org/GLM-5.3-Flash",
+    "embedding_model": "BAAI/bge-m3",
+    "reasoning_effort": "low"
+  },
+  "summary": {
+    "turns": 140,
+    "answerable": 107,
+    "answerable_covered": 67,
+    "false_refusals": 22,
+    "manual_only": 4,
+    "unknown": 15,
+    "correct_refusals": 14,
+    "values_found": 115,
+    "values_expected": 168,
+    "all_pages_cited": 81,
+    "questions_with_required_pages": 125,
+    "invalid_quotes": 0,
+    "responses": 140,
+    "errors": 0,
+    "skipped": 0,
+    "turns_with_warnings": 25
+  },
+  "by_group": {
+    "pilot": {
+      "turns": 80,
+      "answerable": 60,
+      "answerable_covered": 43,
+      "false_refusals": 7,
+      "manual_only": 0,
+      "unknown": 8,
+      "correct_refusals": 8
+    },
+    "variants": {
+      "turns": 20,
+      "answerable": 17,
+      "answerable_covered": 7,
+      "false_refusals": 9,
+      "manual_only": 0,
+      "unknown": 3,
+      "correct_refusals": 3
+    },
+    "dialogues": {
+      "turns": 40,
+      "answerable": 30,
+      "answerable_covered": 17,
+      "false_refusals": 6,
+      "manual_only": 4,
+      "unknown": 4,
+      "correct_refusals": 3
+    }
+  },
+  "by_kind": {
+    "conflict": {
+      "turns": 6,
+      "answerable": 0,
+      "answerable_covered": 0,
+      "false_refusals": 0,
+      "manual_only": 0,
+      "unknown": 0,
+      "correct_refusals": 0,
+      "values_found": 6,
+      "values_expected": 13,
+      "all_pages_cited": 4,
+      "questions_with_required_pages": 6,
+      "invalid_quotes": 0
+    },
+    "manual": {
+      "turns": 4,
+      "answerable": 0,
+      "answerable_covered": 0,
+      "false_refusals": 0,
+      "manual_only": 4,
+      "unknown": 0,
+      "correct_refusals": 0,
+      "values_found": 0,
+      "values_expected": 0,
+      "all_pages_cited": 1,
+      "questions_with_required_pages": 4,
+      "invalid_quotes": 0
+    },
+    "multi": {
+      "turns": 65,
+      "answerable": 65,
+      "answerable_covered": 33,
+      "false_refusals": 18,
+      "manual_only": 0,
+      "unknown": 0,
+      "correct_refusals": 0,
+      "values_found": 69,
+      "values_expected": 105,
+      "all_pages_cited": 36,
+      "questions_with_required_pages": 65,
+      "invalid_quotes": 0
+    },
+    "partial": {
+      "turns": 8,
+      "answerable": 0,
+      "answerable_covered": 0,
+      "false_refusals": 0,
+      "manual_only": 0,
+      "unknown": 0,
+      "correct_refusals": 0,
+      "values_found": 6,
+      "values_expected": 8,
+      "all_pages_cited": 6,
+      "questions_with_required_pages": 8,
+      "invalid_quotes": 0
+    },
+    "single": {
+      "turns": 42,
+      "answerable": 42,
+      "answerable_covered": 34,
+      "false_refusals": 4,
+      "manual_only": 0,
+      "unknown": 0,
+      "correct_refusals": 0,
+      "values_found": 34,
+      "values_expected": 42,
+      "all_pages_cited": 34,
+      "questions_with_required_pages": 42,
+      "invalid_quotes": 0
+    },
+    "unknown": {
+      "turns": 15,
+      "answerable": 0,
+      "answerable_covered": 0,
+      "false_refusals": 0,
+      "manual_only": 0,
+      "unknown": 15,
+      "correct_refusals": 14,
+      "values_found": 0,
+      "values_expected": 0,
+      "all_pages_cited": 0,
+      "questions_with_required_pages": 0,
+      "invalid_quotes": 0
+    }
+  },
+  "extraction": {
+    "text": {
+      "found": 181,
+      "total": 191
+    },
+    "scan": {
+      "found": 161,
+      "total": 175
+    }
+  },
+  "timing_seconds": {
+    "import": 75.109,
+    "chat_median": 2.413,
+    "chat_p95": 4.614
+  },
+  "chat": {
+    "input_tokens": 967209,
+    "output_tokens": 25269,
+    "total_tokens": 992478,
+    "priced_turns": 140,
+    "estimated_eur_excl_vat_uncached": "0.106828"
+  }
+}

@@ -1,0 +1,81 @@
+id	kind	evidence	expected	question
+C01	multi	thomas julia kids	Thomas|Julia|Leon|Emma	Wer aus der Familie Bergmann ist laut den Unterlagen am 13.12.2026 alles in einem Verein?
+C02	multi	thomas julia kids	Thomas|Julia|Leon|Emma	Wer aus der Familie Bergmann ist laut den Unterlagen am 13.12.2026 alles in einem Verein?
+C03	multi	thomas leon julia kids	5 Mitgliedschaften	Wie viele aktive Mitgliedschaften gibt es insgesamt am 13.12.2026, wenn eine Person in zwei Vereinen auch zweimal zählt?
+C04	multi	thomas leon julia kids	Leon	Wer ist am 13.12.2026 gleichzeitig beim TSV und beim Schwimmverein aktiv?
+C05	multi	thomas leon	Thomas|Leon	Wer steht in den Beitragsübersichten des TSV für 2026 als aktives Mitglied?
+C06	multi	julia kids	Julia|Leon|Emma	Und wer beim Schwimmverein?
+C07	multi	join2 exit	01.01.2022|31.12.2025	Von wann bis wann gehörte Julia Bergmann dem TSV Linden an?
+C08	multi	cancel exit	15.09.2025|31.12.2025	Wann schrieb Julia ihre Kündigung und zu welchem Termin endete die Mitgliedschaft tatsächlich?
+C09	multi	join3 join5	01.09.2023|01.03.2024	Wann wurde Leon jeweils in den beiden Vereinen aufgenommen?
+C10	multi	join4 join5	Julia|Leon	Welche zwei Personen erhielten am 1. März 2024 eine Aufnahmebestätigung des Schwimmvereins?
+C11	multi	join1 join2	Thomas|Julia	Wer wurde laut den Aufnahmebestätigungen zum Jahresbeginn 2022 beim TSV aufgenommen?
+C12	multi	join3 join5	L-3120|S-8082	Welche beiden Mitgliedsnummern stehen in Leons Aufnahmebestätigungen?
+C13	multi	join2 join4	L-3102|S-8081	Und welche in Julias?
+C14	multi	thomas leon	216,00 EUR	Wie hoch sind die Beiträge von Thomas und Leon beim TSV 2026 zusammen laut Beitragsübersichten?
+C15	multi	julia kids	360,00 EUR	Wie hoch ist der gesamte Jahresbeitrag für Julia, Leon und Emma laut Schwimmverein für 2026?
+C16	multi	leon kids	162,00 EUR	Was kosten Leons Vereinsmitgliedschaften 2026 zusammen?
+C17	multi	thomas julia	36,00 EUR	Um wie viel übersteigt Julias Jahresbeitrag für 2026 den von Thomas laut den beiden Übersichten?
+C18	multi	debit0 debit1	576,00 EUR	Wie viel wurde im Februar 2026 für beide Vereine zusammen abgebucht?
+C19	multi	debit0 debit1	144,00 EUR	Um wie viel übersteigt die Abbuchung des Schwimmvereins die des TSV im Februar 2026?
+C20	multi	mandate0 mandate1	BG-770|BG-771	Welche Referenzen nennen die beiden im Dezember 2025 unterzeichneten SEPA-Mandate?
+C21	multi	debit0 mandate0	Thomas|216,00 EUR	Wer unterschrieb das Mandat für die TSV-Abbuchung und wie hoch war diese?
+C22	multi	debit1 mandate1	Thomas|360,00 EUR	Wer erteilte das Lastschriftmandat des Schwimmvereins und welcher Betrag wurde im Februar 2026 eingezogen?
+C23	multi	exit julia	31.12.2025|Schwimmverein	Wann endete Julias TSV-Mitgliedschaft und in welchem Verein ist sie laut Übersicht im Dezember 2026 aktiv?
+C24	single	join6	01.06.2025	Wann wurde Emma in den Schwimmverein aufgenommen?
+C25	single	trial	14.11.2026	Wann war Emma zum Probetraining im Klettern eingeladen?
+C26	single	exit	31.12.2025	Welchen letzten Mitgliedstag hat der TSV Julia bestätigt?
+C27	single	news:1	20. Juni	Wann findet laut Rundschreiben das Sommerfest des TSV statt?
+C28	single	news:3	18. Mai	Bis wann können laut Rundschreiben Anträge zur Mitgliederversammlung eingereicht werden?
+C29	single	kids	90,00 EUR	Wie hoch ist laut Übersicht der Schwimmbeitrag für Emma allein im Jahr 2026?
+C30	partial	trial	14.11.2026	Für wann war Emma zum Klettern eingeladen und ist sie tatsächlich erschienen?
+C31	partial	exit	31.12.2025	Wann endete Julias Mitgliedschaft im TSV und warum trat sie aus?
+C32	partial	join6	01.06.2025	Zu welchem Datum trat Emma dem Schwimmverein bei und wer war ihre erste Trainerin?
+C33	partial	debit0	216,00 EUR	Wie hoch war die TSV-Abbuchung im Februar 2026 und wie war der Kontostand direkt danach?
+C34	unknown			Wer hat Emmas Aufnahmeantrag für die Klettergruppe unterschrieben?
+C35	unknown			Wie viel hat die Familie 2023 für den TSV tatsächlich überwiesen?
+C36	unknown			Wie viele Trainingseinheiten hat Leon im Schwimmverein 2025 besucht?
+T01	multi	forecast2024 tax2024	214,72 EUR|weniger	Wie weicht die Erstattung im ersten Steuerbescheid für 2024 von der Prognose ab?
+T02	multi	forecast2023 tax2023	70,00 EUR|mehr	Und für 2023?
+T03	multi	amended tax2024	72,55 EUR|mehr	Wie hat sich die festgesetzte Erstattung 2024 durch die Änderung gegenüber dem Erstbescheid verändert?
+T04	multi	forecast2024 amended	142,17 EUR|weniger	Wie weit lag der geänderte Bescheid für 2024 unter oder über der Prognose?
+T05	multi	tax2023 amended	580,00 EUR	Um welchen Betrag unterscheiden sich die zuletzt festgesetzten Erstattungen 2023 und 2024?
+T06	multi	forecast2023 forecast2024	792,17 EUR	Um wie viel höher war die Prognose für 2024 als die für 2023?
+T07	multi	forecast2024 forecast2025	862,17 EUR	Wie groß ist die Differenz zwischen den prognostizierten Erstattungen 2024 und 2025?
+T08	multi	tax2023 amended	6.820,00 EUR	Welche Gesamterstattung ergibt sich aus den jeweils letzten Bescheiden für 2023 und 2024?
+T09	single	forecast2024	3.842,17 EUR	Welche Erstattung erwartete das Steuerbüro für das Jahr 2024?
+T10	single	amended	3.700,00 EUR	Welche Erstattung steht im geänderten Bescheid für 2024?
+T11	partial	forecast2025	2.980,00 EUR	Welche Steuererstattung war für 2025 prognostiziert und welche wurde festgesetzt?
+T12	unknown			An welchem Tag ging die Steuererstattung für 2024 auf dem Bankkonto ein?
+W01	multi	invoice:2 paid coverage refund	1.842,37 EUR|1.500,00 EUR|342,37 EUR	Wie hoch war der Rechnungsbetrag der Werkstatt im Februar 2026, was wurde bezahlt und wie viel blieb nach Erstattung übrig? Nenne auch die Erstattung.
+W02	multi	estimate invoice:2	107,63 EUR	Wie viel günstiger wurde K-44 laut Rechnung im Vergleich zum Kostenvoranschlag?
+W03	multi	paid coverage refund	342,37 EUR	Wie hoch ist der Eigenanteil aus der Überweisung W-2602 und der zugehörigen gebuchten Gutschrift?
+W04	multi	coverage refund	12.03.2026	Wann ist die Erstattung zur Werkstattrechnung W-2602 eingegangen?
+W05	multi	invoice:2 paid	26.02.2026|05.03.2026	Wann war W-2602 fällig und wann wurde die Rechnung bezahlt?
+W06	multi	reminder paid	02.03.2026|05.03.2026	Von welchen Tagen stammen die Zahlungserinnerung und die Überweisung zur Rechnung W-2602?
+W07	multi	invoice:2 old	1.529,57 EUR	Um wie viel überstieg die Werkstattrechnung von 2026 die Rechnung vom Februar 2025?
+W08	multi	estimate pickup	1.950,00 EUR|48.720 km	Welcher Preis wurde für K-44 veranschlagt und bei welchem Kilometerstand wurde das Fahrzeug abgeholt?
+W09	multi	invoice:1 coverage	842,37 EUR|1.500,00 EUR	Was kosteten die Ersatzteile laut Rechnung für K-44 und bis zu welchem Betrag sagte die Versicherung für diese Rechnung eine Übernahme zu?
+W10	multi	coverage refund	1.500,00 EUR|12.03.2026	Welcher Betrag wurde für F-900 zugesagt und wann erfolgte die Gutschrift?
+W11	single	invoice	842,37 EUR	Wie viel kosteten die Ersatzteile auf der Rechnung W-2602?
+W12	single	invoice	1.000,00 EUR	Und der Arbeitslohn mit Lackierung?
+W13	single	old	312,80 EUR	Was kostete die Inspektion im Februar 2025 laut Rechnung?
+W14	partial	old	312,80 EUR	Wie viel wurde für W-2502 in Rechnung gestellt und an welchem Tag wurde bezahlt?
+W15	unknown			Welche Zahlungsart wurde für W-2502 tatsächlich benutzt?
+W16	unknown			Was kostete der Mietwagen während der Reparatur im Februar 2026?
+E01	multi	power2024 power2025	300 kWh|weniger	Wie hat sich der Stromverbrauch 2025 gegenüber 2024 verändert?
+E02	multi	power2024 power2025	36,00 EUR|weniger	Und die Gesamtkosten?
+E03	multi	power2024 power2025	6.100 kWh	Wie viel Strom wurde 2024 und 2025 insgesamt verbraucht?
+E04	multi	power2024 power2025	2.124,00 EUR	Wie hoch waren die gesamten Stromkosten für beide Jahre zusammen?
+E05	multi	contract tariff	2,00 Cent	Um wie viele Cent je kWh stieg der Arbeitspreis gegenüber dem ursprünglichen Vertrag E-81?
+E06	multi	contract tariff	4,00 EUR	Und um wie viel sank der jährliche Grundpreis?
+E07	multi	power2025 powercredit	1.044,00 EUR|03.02.2026	Wie hoch waren die Stromkosten 2025 und wann wurde das Guthaben gutgeschrieben?
+E08	single	advance	950,00 EUR	Wie hoch ist die Summe der planmäßigen Stromabschläge von März bis Dezember 2026?
+E09	partial	advance	95,00 EUR	Welcher monatliche Stromabschlag galt im März 2026 und wann wurde er überwiesen?
+E10	partial	power2024	1.080,00 EUR	Wie viel kostete der Strom 2024 insgesamt und wie viel davon entfiel auf den Dezember?
+E11	unknown			Wie hoch war der Gasverbrauch der Familie im Jahr 2025?
+E12	unknown			Zu welchem Datum wurde der Stromvertrag E-81 gekündigt?
+E13	conflict	meterA meterB	18.400 kWh|18.460 kWh	Welcher Zählerstand ist für Z-151 am 31.12.2025 um 23:59 Uhr belegt?
+E14	conflict	meterA meterB	intakt|beschädigt	In welchem Zustand war die Plombe zur selben Zeit?
+E15	conflict	meterA meterB	60 kWh|18.400 kWh|18.460 kWh	Welche beiden Ablesewerte wurden zum Jahresende 2025 protokolliert und wie groß ist ihre Abweichung?
+E16	conflict	meterA meterB	intakt|beschädigt	Bestätigen beide Ableseprotokolle, dass die Plombe unversehrt war?
