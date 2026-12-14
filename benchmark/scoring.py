@@ -1,16 +1,14 @@
 """Offline observations. Value matches and quote checks are not semantic judgments."""
 
-import json
 import re
 import unicodedata
 from collections import Counter
 from decimal import Decimal
-from hashlib import sha256
 from pathlib import Path
 from statistics import median
 
 from .pricing import reported_chat_cost
-from .stack import APP, BASELINE
+from .runs import live_path, load_run  # noqa: F401 - re-exported for callers
 
 REFUSAL = (
     "Dazu habe ich in den durchsuchten Dokumenten keine ausreichend belegte Antwort gefunden. "
@@ -112,38 +110,6 @@ def check_turn(row, ref, pages, sources=None):
 
 def score(root: Path, observations: Path):
     return metrics(*load_run(root, observations))
-
-
-def live_path(path: Path):
-    if path.is_dir():
-        latest = max(path.glob("live-*.json"), default=None)
-        if latest is None:
-            raise SystemExit(f"No live run found in {path}")
-        return latest
-    if not path.is_file() or path.suffix != ".json":
-        raise SystemExit(f"Expected a live JSON file or run directory, got {path}")
-    return path
-
-
-def load_run(root: Path, observations: Path):
-    manifest = (root / "manifest.json").read_bytes()
-    labels = (root / "references.json").read_bytes()
-    run = json.loads(observations.read_bytes())
-    spec = json.loads(manifest)
-    if run["mode"] != "live":
-        raise ValueError("Protocol fixtures do not measure quality")
-    if run["profile"] != BASELINE or run["image"] != APP or run["reasoning_effort"] != "low":
-        raise ValueError("Unexpected baseline configuration")
-    if (
-        sha256(manifest).hexdigest() != run["manifest_sha256"]
-        or sha256(labels).hexdigest() != spec["references_sha256"]
-    ):
-        raise ValueError("Mismatched dataset or references")
-    refs = json.loads(labels)
-    rows = run["observations"]
-    if [r["id"] for r in rows] != [t["id"] for t in spec["turns"]]:
-        raise ValueError("Incomplete or reordered turns")
-    return run, refs, spec["turns"]
 
 
 def coverage(details):

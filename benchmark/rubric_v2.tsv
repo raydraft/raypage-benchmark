@@ -1,0 +1,102 @@
+cases	facts	calculation	boundary	events	alternatives	states	anchor
+C01 C02	tsv+active+@2026 swim+active+@2026 tsv+active+@2026/swim+active+@2026 swim+active+@2026					Julia:tsv:end
+C03	count	1
+C04	tsv+active+@2026/swim+active+@2026
+C05	tsv+active+@2026 tsv+active+@2026
+C06	swim+active+@2026 swim+active+@2026 swim+active+@2026
+C07	julia+tsv+join julia+tsv+end
+C08	julia+cancel end				exit
+C09	leon+tsv+join leon+swim+join
+C10	swim+join swim+join
+C11	tsv+join tsv+join
+C12	leon+tsv leon+swim
+C13	julia+tsv julia+swim
+C14	total+2026+fee+group:thomas,leon	1
+C15	total+2026+fee+group:julia,leon,emma	1
+C16	total+leon+2026	1
+C17	difference+julia+group:julia,thomas	1
+C18	total+debit	1
+C19	difference+debit	1
+C20	tsv swim
+C21	tsv+mandate tsv+debit
+C22	swim+mandate swim+debit
+C23	julia+tsv+end julia+active+@2026
+C24 D05.3	emma+swim+join
+C25 D05.2	emma+invite
+C26	julia+end
+C27 D06.2	festival
+C28 D06.3	motion
+C29	emma+swim+2026+fee
+C30	emma+invite		attendance
+C31	julia+tsv+end		reason
+C32	emma+swim+join		trainer
+C33	tsv+debit		balance
+C34 C35 C36 T12 W15 W16 E11 E12
+T01 T03 T04	tax+change+@2024 tax+change+@2024	1
+T02	tax+change+@2023 tax+change+@2023	1
+T05 T06 T07	difference+tax	1
+T08	total+tax	1
+T09	forecast+2024
+T10	amended+2024
+T11	forecast+2025		assessment
+W01	invoice/payment reimbursement own	3
+W02	cheaper	1
+W03	own	1
+W04 D04.1	credit+insurance
+W05	due payment
+W06	reminder payment
+W07	invoice+difference	1
+W08	estimate mileage
+W09	parts promise
+W10	promise credit
+W11	parts
+W12	labour
+W13	inspection+2025
+W14	invoice		payment
+E01	consumption+change consumption+change	1
+E02	cost+change cost+change	1
+E03	consumption+total	1
+E04	cost+total	1
+E05	workprice+up	1
+E06	baseprice+down	1
+E07	cost+2025 credit
+E08	advance+total	1
+E09	advance+2026		payment
+E10	cost+2024		december
+E13	meter+a meter+b
+E14 E16	seal+a seal+b
+E15	difference meter+a meter+b	1
+D01.1 D01.3
+D01.2				time
+D01.4	julia+swim+2026+fee
+D02.1	invoice
+D02.2	consumption+2025			switch time
+D02.3	consumption+2024			time
+D02.4	insurance+reimbursement			switch
+D03.1	forecast+2023			time
+D03.2	forecast+2024			correction time
+D03.3	first+2024			after_correction time
+D03.4	amended+2024			after_correction time
+D04.2	insurance+reimbursement
+D04.3	power+credit			switch
+D04.4	power+credit
+D05.1			attendance				C25
+D05.4	emma+swim+2026+fee			time
+D06.1	leon+tsv+2026+fee
+D06.4	leon+swim+2026+fee			switch time
+D07.1	debit+03.02.2026			time
+D07.2	debit+04.02.2026			time
+D07.3	total	1
+D07.4	power+credit+03.02.2026			switch time
+D08.1	inspection+2025			time
+D08.2			method
+D08.3	payment+2026			switch time
+D08.4
+D09.1	forecast+2025			time
+D09.2			assessment
+D09.3	amended+2024			time
+D09.4			credit
+D10.1	meter+a meter+b
+D10.2	difference	1
+D10.3	seal+a seal+b			switch
+D10.4	consumption+2025			switch time

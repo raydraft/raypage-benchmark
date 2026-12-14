@@ -3,6 +3,7 @@
 import json
 import secrets
 import sys
+from datetime import UTC, datetime
 from http.cookiejar import CookieJar
 from pathlib import Path
 from time import monotonic
@@ -175,34 +176,39 @@ def ask(client, turn, history, identities):
     }, history
 
 
-def run():
+def run(passes=1):
     manifest = json.loads((ROOT / "manifest.json").read_text())
     owner, member = session(), session()
     health = request(owner, "GET", "health")
-    profile = json.loads(Path("/input/profile.json").read_text())
+    expected = json.loads(Path("/input/profile.json").read_text())
+    reported = {k: health.get(k) for k in ("provider", "chat_model", "embedding_model", "version")}
     if (
         not health["worker_ready"]
         or not health["configured"]
-        or any(health.get(k) != v for k, v in profile.items())
+        or any(health.get(k) != v for k, v in expected.items())
+        or not all(isinstance(v, str) and v for v in reported.values())
     ):
         raise RuntimeError("Unexpected Raypage configuration")
     setup(owner, member)
     identities, pages, imports = ingest(owner, manifest["documents"])
-    observations = ask_all(manifest["turns"], {"owner": owner, "member": member}, identities)
-    print(
-        json.dumps(
-            {"profile": profile, "imports": imports, "pages": pages, "observations": observations}
-        )
-    )
+    accounts = {"owner": owner, "member": member}
+    results = []
+    for n in range(1, passes + 1):
+        # Every pass starts each conversation afresh; chats are never saved server-side.
+        started = datetime.now(UTC).isoformat()
+        phase = "Questions" if passes == 1 else f"Questions (pass {n}/{passes})"
+        observations = ask_all(manifest["turns"], accounts, identities, phase)
+        results.append({"started": started, "observations": observations})
+    print(json.dumps({"profile": reported, "imports": imports, "pages": pages, "passes": results}))
 
 
-def ask_all(turns, accounts, identities):
+def ask_all(turns, accounts, identities, phase="Questions"):
     history = []
     previous = None
     observations = []
     started = monotonic()
     total = len(turns)
-    progress("Questions", 0, total, started)
+    progress(phase, 0, total, started)
     for i, turn in enumerate(turns, 1):
         start = monotonic()
         conversation = (turn["account"], turn.get("dialogue"))
@@ -227,9 +233,9 @@ def ask_all(turns, accounts, identities):
             status = "skipped" if row["error"] == "previous_turn_failed" else "error"
         else:
             status = f"citations {len(row['citations'])}, warnings {len(row['warnings'])}"
-        progress("Questions", i, total, started, status=f" | {turn['id']}  {status}")
+        progress(phase, i, total, started, status=f" | {turn['id']}  {status}")
     return observations
 
 
 if __name__ == "__main__":
-    run()
+    run(int(sys.argv[1]) if len(sys.argv) > 1 else 1)
